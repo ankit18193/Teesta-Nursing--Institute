@@ -17,7 +17,15 @@ node infra/cloudflare/test.mjs --browser
 
 The integration test creates a disposable database and simulates the HTTPS gateway on loopback with the same SQL function. The browser suite requires Chrome. Cloudinary is excluded from this synthetic suite. The Worker build shares the app's API handlers. When a data model or query changes, update the adapter and SQL function, then rerun the suite.
 
-## Preview deployment
+## Automatic deployment
+
+The Teesta preview workflow runs on pull requests targeting cloudflare-release and on pushes to that branch. A standard hosted Ubuntu runner installs locked packages, lints, type checks, runs the unit suite, builds the Next.js export, and tests the Worker against disposable PostgreSQL in Chrome. The desktop checks move the pointer into each dropdown, verify its highlight reaches the edges and click through. They also exercise Escape and mobile selection.
+
+Only a passing push on cloudflare-release can deploy automatically. A separate runner downloads the packaged Worker and assets for that commit. The job skips a superseded commit and publishes with --keep-vars. The teesta-preview GitHub environment allows only that branch. CLOUDFLARE_ACCOUNT_ID is an environment variable. CLOUDFLARE_API_TOKEN is an environment secret with Workers Scripts Edit on the hosting account. Its initial expiry is 28 December 2027. Rotate the token there before expiry. Review workflow changes before merging, since edits to the release branch can use deployment credentials. Application secrets stay on Cloudflare. No database migrations run automatically.
+
+Check the Actions run after each push. A failed check stops publication. If the HTTPS check fails after publication, inspect the deployment and use the rollback steps below. To retain a rollback, revert the offending commit on the release branch before another deployment. A rerun of an older commit cannot override newer branch content.
+
+## Manual preview deployment
 
 Use the existing Windows account with its encrypted files in `%LOCALAPPDATA%\TeestaPreview`. Obtain the project reference and the Mumbai session pooler hostname from the new project's Connect dialog. Both are identifiers. Keep passwords and keys out of command arguments. The deployment script reads only the three application Cloudinary settings from the root .env. It checks the Supabase CA fingerprint before any direct database connection.
 
@@ -32,7 +40,7 @@ Pop-Location
 ./infra/cloudflare/release.ps1 verify $project $pooler
 ```
 
-Verify the account and the fixed preview host in release.mjs before deployment. Deployment is manual. A GitHub push does not run these commands. The script uploads the restricted application token, endpoint, publishable key, session secret, site URL and application Cloudinary settings. Temporary JSON is removed on exit. Never use setup credentials for runtime. The verify command uses the initial admin, submits two unique synthetic forms, checks the database and admin lists, cleans up its records and logs out. Run it before changing the initial admin credentials. Logout invalidates other sessions for that account. After handover use the api check and manually verify sign-in with the new account.
+Verify the account and the fixed preview host in release.mjs before deployment. These local maintenance commands are separate from the GitHub Actions workflow. The script uploads the restricted application token, endpoint, publishable key, session secret, site URL and application Cloudinary settings. Temporary JSON is removed on exit. Never use setup credentials for runtime. The verify command uses the initial admin, submits two unique synthetic forms, checks the database and admin lists, cleans up its records and logs out. Run it before changing the initial admin credentials. Logout invalidates other sessions for that account. After handover use the api check and manually verify sign-in with the new account.
 
 ## One-time setup on a fresh preview only
 

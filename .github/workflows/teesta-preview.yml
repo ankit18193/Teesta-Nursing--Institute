@@ -1,0 +1,109 @@
+name: Teesta preview
+
+on:
+  pull_request:
+    branches: [cloudflare-release]
+  push:
+    branches: [cloudflare-release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+  WRANGLER_HIDE_BANNER: 'true'
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --prefix infra/cloudflare --no-audit --no-fund
+          node node_modules/prisma/build/index.js generate
+      - name: Lint, type check and unit tests
+        run: |
+          npm run lint -- . --max-warnings 0
+          node node_modules/typescript/bin/tsc --noEmit --incremental false
+          npm test
+      - name: Export Next.js pages
+        run: docker buildx build --target cloudflare-assets --output type=local,dest=infra/cloudflare/.cloudflare/assets .
+      - name: Test Worker, forms, admin and dropdowns with disposable PostgreSQL
+        run: |
+          docker pull postgres:16-alpine
+          export TEST_CHROME="$(command -v google-chrome)"
+          node infra/cloudflare/test.mjs --browser
+      - name: Package the tested preview without runtime secrets
+        working-directory: infra/cloudflare
+        run: |
+          node node_modules/wrangler/bin/wrangler.js deploy --dry-run --outdir .cloudflare/bundle
+          tar -czf preview.tar.gz .cloudflare/assets .cloudflare/bundle/worker.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/cloudflare-release'
+        with:
+          name: teesta-${{ github.sha }}
+          path: infra/cloudflare/preview.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  deploy:
+    needs: check
+    if: github.repository == 'ankit18193/Teesta-Nursing--Institute' && github.event_name != 'pull_request' && github.ref == 'refs/heads/cloudflare-release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: teesta-preview-deployment
+      cancel-in-progress: false
+    environment:
+      name: teesta-preview
+      url: https://teesta-institute-preview.ankityadav18193.workers.dev
+    defaults:
+      run:
+        working-directory: infra/cloudflare
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: teesta-${{ github.sha }}
+          path: infra/cloudflare
+      - name: Prepare the immutable release
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          tar -xzf preview.tar.gz
+          node prepare-deploy.mjs
+      - name: Check the release branch still points at this commit
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/cloudflare-release" --jq .object.sha)"
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then echo "current=true" >> "$GITHUB_OUTPUT"; else echo "Superseded by $head_sha"; fi
+      - name: Publish only the Teesta preview Worker
+        if: steps.head.outputs.current == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || exit 1
+          node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.release.json --no-bundle --keep-vars --name teesta-institute-preview --message "GitHub $GITHUB_SHA"
+      - name: Verify the HTTPS preview and access controls
+        if: steps.head.outputs.current == 'true'
+        run: node smoke.mjs

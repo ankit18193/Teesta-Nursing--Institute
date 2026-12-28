@@ -45,3 +45,7 @@ next-env.d.ts
 
 /app/generated/prisma
 .env.cloudinary-setup
+
+# Generated deployment files
+/infra/cloudflare/preview.tar.gz
+/infra/cloudflare/wrangler.release.json

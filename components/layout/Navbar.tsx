@@ -58,6 +58,13 @@ const navLinks = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [mobileDropdown, setMobileDropdown] = useState<string | null>(null);
+  const [desktopDropdown, setDesktopDropdown] = useState<string | null>(null);
+
+  function closeMenus() {
+    setDesktopDropdown(null);
+    setMobileDropdown(null);
+    setOpen(false);
+  }
 
   return (
     <nav className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
@@ -69,7 +76,7 @@ export default function Navbar() {
         <div className="ml-0 flex min-w-0 items-center gap-2 sm:gap-3 md:gap-5 lg:flex-none">
 
           {/* 🔥 FIXED: responsive logo */}
-          <Link href="/" aria-label="Teesta home">
+          <Link href="/" aria-label="Teesta home" onClick={closeMenus}>
           <Image
             src="/images/navbar/Untitled.png"
             alt="Teesta Group of Institution"
@@ -96,10 +103,38 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-1 ml-auto text-[15px] font-medium pr-4">
 
           {navLinks.map((link) => (
-            <div key={link.name} className="relative group py-2">
+            <div
+              key={link.name}
+              className="relative py-2"
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") {
+                  setDesktopDropdown(link.dropdown ? link.name : null);
+                }
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === "mouse") setDesktopDropdown(null);
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setDesktopDropdown(current => current === link.name ? null : current);
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && desktopDropdown === link.name) {
+                  setDesktopDropdown(null);
+                  event.currentTarget.querySelector("button")?.focus();
+                }
+              }}
+            >
 
               {link.dropdown ? (
-                <button type="button" className="flex items-center gap-1 px-3 py-2 rounded-full text-primary whitespace-nowrap">
+                <button
+                  type="button"
+                  aria-expanded={desktopDropdown === link.name}
+                  aria-controls={`nav-${link.href.slice(1)}`}
+                  onClick={() => setDesktopDropdown(current => current === link.name ? null : link.name)}
+                  className="flex items-center gap-1 px-3 py-2 rounded-full text-primary whitespace-nowrap"
+                >
                   {link.name}
                   <ChevronDown size={16} />
                 </button>
@@ -115,20 +150,22 @@ export default function Navbar() {
               {/* DROPDOWN */}
               {link.dropdown && (
                 <div
-                  className="absolute left-0 top-full mt-1 w-56 bg-white shadow-lg border border-gray-100 rounded-md 
-                  opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:visible group-focus-within:opacity-100
-                  translate-y-2 group-hover:translate-y-0
-                  transition-all duration-200 z-50"
+                  id={`nav-${link.href.slice(1)}`}
+                  hidden={desktopDropdown !== link.name}
+                  className="absolute left-0 top-full z-50 w-56 pt-1"
                 >
-                  {link.dropdown.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      className="block px-4 py-2 text-primary hover:bg-primary/90 hover:text-white transition"
-                    >
-                      {item.name}
-                    </Link>
-                  ))}
+                  <div className="overflow-hidden rounded-md bg-white shadow-lg">
+                    {link.dropdown.map((item) => (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={closeMenus}
+                        className="block px-4 py-2 text-primary hover:bg-primary/90 hover:text-white focus-visible:bg-primary/90 focus-visible:text-white"
+                      >
+                        {item.name}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -141,10 +178,7 @@ export default function Navbar() {
             <button
               type="button"
               aria-label="Close menu"
-              onClick={() => {
-                setOpen(false);
-                setMobileDropdown(null);
-              }}
+              onClick={closeMenus}
               className="rounded-md p-1 text-primary transition hover:bg-primary/10"
             >
               <X className="h-6 w-6 cursor-pointer" />
@@ -173,6 +207,7 @@ export default function Navbar() {
                   <>
                     <button
                       type="button"
+                      aria-expanded={mobileDropdown === link.name}
                       onClick={() =>
                         setMobileDropdown((prev) => (prev === link.name ? null : link.name))
                       }
@@ -193,10 +228,7 @@ export default function Navbar() {
                             key={item.name}
                             href={item.href}
                             className="block py-2 text-[14px] text-primary/90"
-                            onClick={() => {
-                              setOpen(false);
-                              setMobileDropdown(null);
-                            }}
+                            onClick={closeMenus}
                           >
                             {item.name}
                           </Link>
@@ -208,10 +240,7 @@ export default function Navbar() {
                   <Link
                     href={link.href}
                     className="block py-3 text-primary"
-                    onClick={() => {
-                      setOpen(false);
-                      setMobileDropdown(null);
-                    }}
+                    onClick={closeMenus}
                   >
                     {link.name}
                   </Link>

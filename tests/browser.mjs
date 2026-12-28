@@ -69,6 +69,58 @@ export async function browserTests(base,login,db) {
   async function viewport(width){
     await send("Emulation.setDeviceMetricsOverride",{width,height:width===390?844:960,deviceScaleFactor:1,mobile:width<600});
   }
+  async function checkDropdowns(){
+    console.log("Browser: desktop dropdowns, keyboard and mobile selection");
+    await viewport(1440);
+    await visit("/contact");
+    await wait('performance.getEntriesByType("resource").some(r=>r.name.endsWith("/api/contact"))');
+    const mouse=(type,point)=>send("Input.dispatchMouseEvent",{type,...point,...(type==="mouseMoved"?{}:{button:"left",clickCount:1})});
+    const center=selector=>evaluate('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+    for(const [name,path] of [["about","/about/vision"],["courses","/courses/dpharma"],["resources","/resources/prospectus"],["life","/life/placement"]]){
+      const trigger='nav button[aria-controls="nav-'+name+'"]';
+      const panel='#nav-'+name;
+      const expanded='document.querySelector('+JSON.stringify(trigger)+').getAttribute("aria-expanded")==="true"';
+      const visible='document.querySelector("'+panel+'").getClientRects().length>0';
+      const at=await center(trigger);
+      await mouse("mouseMoved",at);
+      await wait(expanded+" && "+visible);
+      const first=await center(panel+" a:first-child");
+      await mouse("mouseMoved",{x:first.x,y:first.y-21});
+      await wait(visible);
+      const end=await center(panel+" a:last-child");
+      await mouse("mouseMoved",end);
+      await wait('document.querySelector("'+panel+' a:last-child:hover") && !document.querySelector("'+panel+' a:last-child").getAnimations().length');
+      const edges=await evaluate(`(()=>{
+        const link=document.querySelector("${panel} a:last-child"),box=link.parentElement;
+        const r=box.getBoundingClientRect(),s=link.getBoundingClientRect(),b=getComputedStyle(box);
+        return [s.bottom===r.bottom,s.left===r.left,s.right===r.right,b.overflow==="hidden",
+          parseFloat(b.borderBottomLeftRadius)>0,getComputedStyle(link).backgroundColor!=="rgba(0, 0, 0, 0)",
+          document.elementFromPoint(s.x+s.width/2,s.bottom-0.5)===link];
+      })()`);
+      if(!edges.every(Boolean))console.error(name,'menu edges',edges);
+      assert.ok(edges.every(Boolean),name+" menu edges "+edges);
+      await shot("dropdown-"+name);
+      await mouse("mousePressed",end);
+      await mouse("mouseReleased",end);
+      await wait("location.pathname==="+JSON.stringify(path));
+      await pause(250);
+      assert.equal(await evaluate(visible+" || "+expanded),false,name+" remained open after selection");
+    }
+    await mouse("mouseMoved",{x:1,y:1});
+    await click('nav button[aria-controls="nav-about"]');
+    await wait('!document.querySelector("#nav-about").hidden');
+    await evaluate('document.querySelector("#nav-about a").focus()');
+    await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+    await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+    await wait('document.querySelector("#nav-about").hidden && document.activeElement.getAttribute("aria-controls")==="nav-about"');
+    await viewport(390);
+    await click('nav button[aria-label="Open menu"]');
+    await wait('document.querySelector("nav button[aria-expanded]:not([aria-controls])")');
+    await click('nav button[aria-expanded]:not([aria-controls])');
+    await wait('document.querySelectorAll(\'nav a[href="/about/vision"]\').length===2');
+    await evaluate('document.querySelectorAll(\'nav a[href="/about/vision"]\')[1].click()');
+    await wait('location.pathname==="/about/vision" && document.querySelector(\'nav button[aria-label="Open menu"]\')');
+  }
   async function shot(label){
     if(!process.env.TEST_BUILD_DIR) return;
     const {data}=await send("Page.captureScreenshot",{format:"jpeg",quality:70});
@@ -102,6 +154,7 @@ export async function browserTests(base,login,db) {
     await fill({name:"Application Test",phone:"0000000003",email:"app@example.invalid",course:"GNM Nursing",address:"Test address"});
     await submit();await wait(text("Application received"));
     assert.equal(await db.application.count(),1);
+    await checkDropdowns();
     console.log("Browser: admin sign in, publish, synchronize and sign out");
     await visit("/admin/login");
     await fill(login);await submit();
