@@ -25,7 +25,7 @@ export default function SubmissionForm({kind,course}:{kind:"contact"|"inquiry"|"
     } catch { setMessage("Unable to confirm submission. Please check your connection."); }
     finally {setBusy(false);}
   }
-  return <form onSubmit={submit} className="grid gap-3 text-sm">
+  return <form method="post" onSubmit={submit} className="grid gap-3 text-sm">
     <label>Full name<input className={field} name="name" required maxLength={120} autoComplete="name"/></label>
     <label>Phone number<input className={field} type="tel" name="phone" required minLength={10} maxLength={32} autoComplete="tel"/></label>
     {kind!=="inquiry" && <label>Email address<input className={field} type="email" required name="email" autoComplete="email"/></label>}

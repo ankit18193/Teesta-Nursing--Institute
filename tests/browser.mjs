@@ -58,6 +58,7 @@ export async function browserTests(base,login,db) {
     await pause(300);
   }
   async function fill(values){
+    await wait('document.readyState==="complete" && (location.pathname.startsWith("/admin") || performance.getEntriesByType("resource").some(r=>r.name.endsWith("/api/contact")))');
     for(const [name,value] of Object.entries(values)){
       const sel=JSON.stringify('[name="'+name+'"]');
       await evaluate('(()=>{const el=document.querySelector('+sel+'); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),"value").set.call(el,'+JSON.stringify(value)+');el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"input",{bubbles:true}));})()');
@@ -143,6 +144,7 @@ export async function browserTests(base,login,db) {
     console.log("Overflow",overflows,"runtime exceptions",errors.length,"failed same-origin responses",[...broken]);
     assert.ok(!overflows.length&&!errors.length&&!broken.size);
   }catch(error){
+    console.log("Browser form state",await evaluate('({query:!!location.search,status:document.querySelector("form [role=status]")?.textContent?.slice(0,65)})').catch(()=>null));
     console.log("Browser failure at",await evaluate("location.pathname").catch(()=>"unknown"),error.stack?.split("\n").filter(l=>l.includes("browser.mjs:")).slice(0,3),[...broken],errors.length);
     await shot("failed-browser").catch(()=>{});
     throw error;

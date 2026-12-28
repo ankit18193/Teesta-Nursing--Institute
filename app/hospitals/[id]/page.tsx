@@ -5,6 +5,10 @@ import ResponsiveImage from "@/components/common/ResponsiveImage";
 import HospitalLayout from "@/components/hospitals/HospitalLayout";
 import { notFound } from "next/navigation";
 
+export function generateStaticParams() {
+    return ["astha","hope","kurseong-subdivisional","malbazar","malbazar-general","mitra","siliguri-subdivisional","sun","tufanganj"].map(id => ({id}));
+}
+
 export default async function HospitalPage({
     params,
 }: {

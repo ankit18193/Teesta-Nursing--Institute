@@ -89,7 +89,7 @@ export default function AdminLogin() {
         </h2>
 
         {/* Form */}
-        <form onSubmit={event=>{event.preventDefault(); if (!loading) void handleLogin();}} className="relative space-y-5">
+        <form method="post" onSubmit={event=>{event.preventDefault(); if (!loading) void handleLogin();}} className="relative space-y-5">
           <input
             required name="email" aria-label="Email" type="email" autoComplete="username"
             placeholder="Email address"

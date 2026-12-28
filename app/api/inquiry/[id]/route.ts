@@ -1,3 +1,4 @@
+import { convertInquiry } from "@/lib/convertInquiry";
 import { checkAuth } from "@/lib/admin";
 import { inquiry } from "@/lib/forms";
 import { fail,mutate,remove,run,type Context } from "@/lib/content";
@@ -19,10 +20,5 @@ export async function POST(req:Request,context:Context){
   if(!await checkAuth(req)) return fail("Unauthorized",401);
   const id=Number((await context.params).id);
   if(!Number.isSafeInteger(id)||id<1) return fail("Invalid ID");
-  return run(()=>prisma.$transaction(async tx=>{
-    const {name,phone,email,message,course}=await tx.inquiry.update({
-      where:{id,convertedAt:null},data:{convertedAt:new Date()}
-    });
-    return tx.lead.create({data:{name,phone,email,message,course}});
-  }));
+  return run(()=>convertInquiry(id));
 }

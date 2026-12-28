@@ -241,7 +241,7 @@ const response = await api.post("/inquiry", {
           className="min-w-0 bg-softbg p-5 sm:p-10 md:p-14 rounded-2xl shadow-xl border border-gray-200 mt-8 lg:mt-10"
         >
 
-          <form className="space-y-5" onSubmit={handleSubmit} >
+          <form method="post" className="space-y-5" onSubmit={handleSubmit} >
             {/* Success Message */}
             {success && (
               <div role="status" className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">

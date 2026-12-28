@@ -26,6 +26,16 @@ FROM dependencies AS build
 COPY . .
 RUN BUILD_STANDALONE=1 npm run build
 
+# Cloudflare serves static pages alongside a separate Worker for API routes.
+FROM dependencies AS static-build
+COPY . .
+RUN mv app/api /tmp/api && mv app/sitemap.ts app/robots.ts proxy.ts /tmp/ \
+    && printf '%s\n' 'export default {output:"export",images:{unoptimized:true}};' > next.config.ts \
+    && node docker/static-assets.mjs && npm run build
+
+FROM scratch AS cloudflare-assets
+COPY --from=static-build /app/out/ /
+
 FROM base AS web
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/.next/standalone ./

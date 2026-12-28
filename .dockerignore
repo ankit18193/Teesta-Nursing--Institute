@@ -24,6 +24,7 @@
 !prisma/migrations/**
 !docker/
 !docker/database.mjs
+!docker/static-assets.mjs
 **/.env*
 **/*.pem
 **/*.key

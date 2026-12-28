@@ -1,0 +1,12 @@
+{
+  "name": "teesta-cloudflare",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "wrangler": "4.177.0"
+  },
+  "dependencies": {
+    "cookie": "1.1.1",
+    "postgres": "3.4.12"
+  }
+}

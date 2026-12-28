@@ -13,15 +13,16 @@ import { checkMedia } from "./media-checks.mjs";
 
 const source=process.argv.includes("--source-media");
 const lambda=process.argv.includes("--lambda");
+const cf=process.argv.includes("--cf");
 const docker=lambda || process.argv.includes("--docker");
-const cwd=resolve(source || docker ? "." : process.env.TEST_BUILD_DIR || ".");
-if (!source && !docker) assert.ok(existsSync(resolve(cwd,".next/BUILD_ID")), "Build the test copy first");
+const cwd=resolve(source || docker || cf ? "." : process.env.TEST_BUILD_DIR || ".");
+if (!source && !docker && !cf) assert.ok(existsSync(resolve(cwd,".next/BUILD_ID")), "Build the test copy first");
 const url=new URL(process.env.DATABASE_URL);
 assert.ok(["localhost","127.0.0.1"].includes(url.hostname) && !url.searchParams.has("host"));
 const id=randomBytes(12).toString("hex");
-const schema="teesta_test_"+id;
+const schema=cf?"teesta":"teesta_test_"+id;
 const live=source || process.argv.includes("--live-media");
-assert.ok(!(docker && live), "Docker tests use synthetic data only");
+assert.ok(!((docker || cf) && live), "Docker tests use synthetic data only");
 const container="teesta-test-"+id;
 const port=39781;
 const base="http://127.0.0.1:"+port;
@@ -32,7 +33,7 @@ const cloud=cloudinary.v2;
 if(live) cloud.config({hide_sensitive:true,cloud_name:env.CLOUDINARY_CLOUD_NAME,api_key:env.CLOUDINARY_API_KEY,api_secret:env.CLOUDINARY_API_SECRET});
 else for(const key of Object.keys(env)) if(key.startsWith("CLOUDINARY_")) delete env[key];
 
-let app,created=false,cookie="",step="",calls=0;
+let app,worker,created=false,cookie="",step="",calls=0;
 function mark(name){step=name; console.log(name)}
 async function call(path,method="GET",data,auth=true,expected=200){
   const headers={"content-type":"application/json"};
@@ -66,6 +67,11 @@ try{
     const {checkSource}=await import("./media-source.mjs");
     await checkSource({db,cloud,env,login,runId:id});
   } else {
+  if(cf){
+    const {start}=await import("../infra/cloudflare/local.mjs");
+    worker=await start(env,port);
+    assert.equal((await fetch(base+"/api/health")).status,200);
+  }else{
   const options={cwd,env,windowsHide:true,stdio:["ignore","pipe","ignore"]};
   app=docker
     ? spawn("docker",["run","--rm","--init","--pull=never","--name",container,"-p","127.0.0.1:"+port+":3000",
@@ -77,6 +83,7 @@ try{
     app.stdout.on("data",d=>{if(d.toString().includes("Ready")){clearTimeout(timer);ok()}});
     app.once("exit",()=>{clearTimeout(timer);fail(Error("server exited"))});
   });
+  }
   mark("Login, private pages and dashboard");
   if(docker) {
     assert.equal((await fetch(base+"/api/health")).status,200);
@@ -138,10 +145,12 @@ try{
   }
   }
 }catch(error){
+  if(cf) console.error(error.name,error.code,error.message?.match(/HTTP \d+ expected \d+|\d+ !== \d+/)?.[0],error.stack?.split("\n").find(l=>l.includes("integration.mjs:")));
   const code=error?.error?.http_code ?? error?.http_code;
   console.error("FAILED",step,Number.isInteger(code) ? "HTTP "+code : "");
   process.exitCode=1;
 }finally{
+  if(worker) await worker.stop();
   if(docker && app) spawnSync("docker",["stop","--timeout","5",container],{stdio:"ignore"});
   if(app && app.exitCode===null){app.kill();await Promise.race([once(app,"exit"),sleep(1000)])}
   if(created && /^teesta_test_[a-f0-9]{24}$/.test(schema)){
