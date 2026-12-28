@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import AboutLayout from "@/components/about/AboutLayout";
 import { motion } from "framer-motion";
 
@@ -72,7 +73,7 @@ export default function InstitutesSection() {
           <section className="relative flex h-[220px] items-center overflow-hidden rounded-2xl sm:h-[270px] md:h-[300px] md:rounded-3xl">
 
             <div className="absolute inset-0">
-              <img
+              <ResponsiveImage sizes="100vw" alt=""
                 src="/images/life/placement.png"
                 className="w-full h-full object-cover"
               />
@@ -195,7 +196,7 @@ export default function InstitutesSection() {
                     className={`${reverse ? "md:order-2" : ""}`}
                   >
                     <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl shadow-md md:mx-0 md:max-w-none">
-                      <img
+                      <ResponsiveImage
                         src={item.image}
                         alt={item.title}
                         className="h-[280px] w-full object-cover transition duration-500 hover:scale-105 sm:h-[340px] md:h-[420px] lg:h-[520px]"

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import ResponsiveImage from "@/components/common/ResponsiveImage";
+import { useState } from "react";
 
 /* TYPES */
 type News = {
@@ -16,18 +17,12 @@ type Props = {
 };
 
 export default function NewsForm({ onClose, initialData }: Props) {
-  const [title, setTitle] = useState("");
-  const [desc, setDesc] = useState("");
-  const [image, setImage] = useState<string | null>(null);
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [desc, setDesc] = useState(initialData?.desc ?? "");
+  const [image, setImage] = useState<string | null>(initialData?.image ?? null);
 
   /* PREFILL (EDIT) */
-  useEffect(() => {
-    if (initialData) {
-      setTitle(initialData.title);
-      setDesc(initialData.desc);
-      setImage(initialData.image || null);
-    }
-  }, [initialData]);
+
 
   /* IMAGE HANDLER (UI ONLY) */
   const handleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,7 +87,7 @@ export default function NewsForm({ onClose, initialData }: Props) {
             />
 
             {image && (
-              <img
+              <ResponsiveImage
                 src={image}
                 alt="preview"
                 className="mt-3 w-full h-32 object-cover rounded-lg"

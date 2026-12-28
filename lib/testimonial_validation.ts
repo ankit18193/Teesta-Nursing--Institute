@@ -1,9 +1,6 @@
-import { z } from "zod"
-
+import { z } from "zod";
 export const testimonialSchema=z.object({
-  name: z.string().min(1, "Name is required"),
-  message: z.string().min(1, "Message is required"),
-  course: z.string().optional(),
-  image: z.string().optional(),
-  imageId: z.string().optional(),
-})
+  name:z.string().trim().min(1).max(120),
+  course:z.string().trim().max(150).optional(),
+  message:z.string().trim().min(1).max(4000)
+});

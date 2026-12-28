@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import AboutLayout from "@/components/about/AboutLayout";
 
 export default function AdministrationPage() {
@@ -12,7 +13,7 @@ export default function AdministrationPage() {
         <section className="relative h-[280px] md:h-[300px] rounded-3xl overflow-hidden flex items-center">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/campus.png"
               className="w-full h-full object-cover"
             />

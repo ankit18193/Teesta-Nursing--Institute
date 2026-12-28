@@ -1,4 +1,5 @@
 "use client";
+import { isAxiosError } from "axios";
 
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
@@ -11,6 +12,8 @@ type Lead = {
   phone: string;
   course: string;
   status: string;
+  email?: string;
+  message?: string;
 };
 
 export default function LeadsTable({ refresh }: { refresh?: number }) {
@@ -26,27 +29,37 @@ export default function LeadsTable({ refresh }: { refresh?: number }) {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  useEffect(() => {
-    fetchLeads();
-  }, [refresh, search, statusFilter, page]);
 
-  const fetchLeads = async () => {
-    try {
+
+  const [revision, setRevision] = useState(0);
+  const [feedback,setFeedback] = useState("Loading…");
+  const fetchLeads = () => setRevision(n=>n+1);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const {signal} = controller;
+    async function load() {
+      try {
       let url = `/leads?page=${page}&limit=10&`;
 
-      if (search) url += `search=${search}&`;
+      if (search) url += `search=${encodeURIComponent(search)}&`;
       if (statusFilter) url += `status=${statusFilter}&`;
 
-      const res = await api.get(url);
+      const res = await api.get(url,{signal});
 
       if (res.data.success) {
         setLeads(res.data.data);
-        setTotalPages(res.data.meta.totalPages);
+        setTotalPages(Math.max(1,res.data.meta.totalPages));
       }
-    } catch (err) {
-      console.error(err);
+
+        setFeedback(res.data.data.length ? "" : "No records found.");
+      } catch {
+        if (!signal.aborted) setFeedback("Could not load records. Please refresh to retry.");
+      }
     }
-  };
+    void load();
+    return () => controller.abort();
+  }, [page, search, statusFilter, refresh, revision]);
 
   const updateStatus = async (id: number, status: string) => {
     try {
@@ -58,8 +71,8 @@ export default function LeadsTable({ refresh }: { refresh?: number }) {
       }
 
       fetchLeads();
-    } catch (err: any) {
-      alert(err.response?.data?.message || "Error updating");
+    } catch (err) {
+      alert(isAxiosError(err) && err.response?.data?.message || "Error updating");
     }
   };
 
@@ -70,13 +83,14 @@ export default function LeadsTable({ refresh }: { refresh?: number }) {
       await api.delete(`/leads/${deleteItem.id}`);
       fetchLeads();
       setDeleteItem(null);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      alert("Update failed. Please refresh and retry.");
     }
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
+      {feedback && <p className="p-3" role="status">{feedback}</p>}
 
       {/* SEARCH + FILTER */}
       <div className="flex gap-3 p-4 border-b bg-gray-50">
@@ -124,7 +138,7 @@ export default function LeadsTable({ refresh }: { refresh?: number }) {
           {leads.map((item) => (
             <tr key={item.id} className="border-t">
 
-              <td className="px-4 py-3 font-medium">{item.name}</td>
+              <td className="px-4 py-3 font-medium">{item.name}<small className="block">{item.email}</small><small className="block">{item.message}</small></td>
               <td className="px-4 py-3">{item.phone}</td>
               <td className="px-4 py-3">{item.course}</td>
 
@@ -198,7 +212,7 @@ export default function LeadsTable({ refresh }: { refresh?: number }) {
         <LeadsForm
           initialData={editItem}
           onClose={() => setEditItem(null)}
-          onSuccess={fetchLeads}
+          onSuccess={()=>fetchLeads()}
         />
       )}
 

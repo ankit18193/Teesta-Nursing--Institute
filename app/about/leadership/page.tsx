@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import AboutLayout from "@/components/about/AboutLayout";
 
 export default function LeadershipPage() {
@@ -12,7 +13,7 @@ export default function LeadershipPage() {
         <section className="relative h-[300px] md:h-[300px] rounded-3xl overflow-hidden flex items-center">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/campus.png"
               className="w-full h-full object-cover"
             />
@@ -54,9 +55,8 @@ export default function LeadershipPage() {
 
             {/* IMAGE */}
             <div className="flex justify-center">
-              <img
-                src="/images/about/leader1.jpg"
-                alt="Director"
+              <ResponsiveImage sizes="160px"
+                src="/images/logos/Teesta.png" alt="Teesta Nursing Institute"
                 className="w-40 h-40 rounded-full object-cover shadow-lg border-4 border-white"
               />
             </div>
@@ -88,9 +88,8 @@ export default function LeadershipPage() {
 
             {/* IMAGE */}
             <div className="flex justify-center md:order-2">
-              <img
-                src="/images/about/leader2.jpg"
-                alt="Principal"
+              <ResponsiveImage sizes="160px"
+                src="/images/logos/Teesta.png" alt="Teesta Nursing Institute"
                 className="w-40 h-40 rounded-full object-cover shadow-lg border-4 border-white"
               />
             </div>

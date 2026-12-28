@@ -1,56 +1,30 @@
+import { checkAuth } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
-// CREATE INQUIRY
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const { name, phone, email,course, message } = body;
+import { inquiry } from "@/lib/forms";
+import { mutate } from "@/lib/content";
+import type { Prisma } from "@prisma/client";
 
-    if (!name || !phone) {
-      return NextResponse.json(
-        { success: false, message: "Name and phone required" },
-        { status: 400 }
-      );
-    }
-
-    const inquiry = await prisma.inquiry.create({
-      data: {
-        name: name.trim(),
-        phone: phone.trim(),
-        email: email?.trim() || null,
-        course:course?.trim() || null,
-        message: message?.trim() || null,
-      },
-    });
-
-    return NextResponse.json({
-      success: true,
-      data: inquiry,
-      message: "Inquiry submitted successfully",
-    });
-  } catch (error) {
-    console.error("CREATE INQUIRY ERROR:", error);
-    return NextResponse.json(
-      { success: false, message: "Something went wrong" },
-      { status: 500 }
-    );
-  }
+export function POST(req:Request){
+  return mutate(req,inquiry,data=>prisma.inquiry.create({data,select:{id:true}}),true);
 }
 
 // GET ALL INQUIRIES (WITH SEARCH + PAGINATION)
 export async function GET(req: Request) {
   try {
+    if (!await checkAuth(req)) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     const { searchParams } = new URL(req.url);
 
-    const search = searchParams.get("search");
+    const search = searchParams.get("search")?.trim().slice(0,150);
     const page = Number(searchParams.get("page")) || 1;
     const limit = Number(searchParams.get("limit")) || 10;
 
+    if (!Number.isInteger(page)||page<1||page>100000||!Number.isInteger(limit)||limit<1||limit>100) return NextResponse.json({success:false,message:"Invalid pagination"},{status:400});
     const skip = (page - 1) * limit;
 
     // 🔍 FILTER
-    const where: any = {};
+    const where: Prisma.InquiryWhereInput = {convertedAt:null};
 
     if (search) {
       where.OR = [
@@ -65,7 +39,7 @@ export async function GET(req: Request) {
       where,
       skip,
       take: limit,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" },{id:"desc"}],
     });
 
     // 📊 TOTAL COUNT
@@ -81,8 +55,8 @@ export async function GET(req: Request) {
         totalPages: Math.ceil(total / limit),
       },
     });
-  } catch (error) {
-    console.error("GET INQUIRY ERROR:", error);
+  } catch {
+    console.error("GET INQUIRY ERROR:");
     return NextResponse.json(
       { success: false, message: "Something went wrong" },
       { status: 500 }

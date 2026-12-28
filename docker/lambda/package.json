@@ -1,0 +1,7 @@
+{
+  "name": "teesta-lambda-bootstrap",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "3.1197.0"
+  }
+}

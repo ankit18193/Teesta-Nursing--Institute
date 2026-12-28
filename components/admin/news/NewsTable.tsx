@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import { useState } from "react";
 import NewsForm from "./NewsForm";
 import ConfirmModal from "@/components/admin/common/ConfirmModal";
@@ -53,7 +54,7 @@ export default function NewsTable() {
 
               <td className="px-4 py-3">
                 {item.image && (
-                  <img
+                  <ResponsiveImage sizes="64px" alt={item.title}
                     src={item.image}
                     className="w-16 h-12 object-cover rounded"
                   />

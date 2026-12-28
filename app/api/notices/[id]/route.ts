@@ -1,69 +1,19 @@
 import { prisma } from "@/lib/prisma";
-import { NextResponse,NextRequest } from "next/server";
-import { checkAuth } from "@/lib/auth";
+import { notices, mutate, remove, fail, run, type Context } from "@/lib/content";
 
-// PATCH
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-          const user=checkAuth(req);
-          const {id}= await params;
-          if (!user) {
-        return NextResponse.json(
-          { success: false, message: "Unauthorized" },
-          { status: 401 }
-        );
-      }
-    const body = await req.json();
-
-    const notice = await prisma.notice.update({
-      where: { id: Number(id) },
-      data: body,
-    });
-
-    return NextResponse.json({
-      success: true,
-      data: notice,
-      message: "Notice updated",
-    });
-  } catch (error) {
-    console.error("UPDATE NOTICE ERROR")
-    return NextResponse.json(
-      { success: false, message: "Something went wrong" },
-      { status: 500 }
-    );
-  }
+export async function GET(_req:Request,context:Context) {
+  const id = Number((await context.params).id);
+  if (!Number.isSafeInteger(id)||id<1) return fail("Invalid ID");
+  return run(()=>prisma.notice.findUniqueOrThrow({where:{id}}));
 }
 
-// DELETE
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-          const user=checkAuth(req);
-          const {id}= await params;
-          if (!user) {
-    return NextResponse.json(
-      { success: false, message: "Unauthorized" },
-      { status: 401 }
-    );
-  }
-    await prisma.notice.delete({
-      where: { id: Number(id) },
-    });
+export async function PATCH(req:Request,context:Context) {
+  const id = Number((await context.params).id);
+  if (!Number.isSafeInteger(id)||id<1) return fail("Invalid ID");
+  return mutate(req,notices,data=>prisma.notice.update({where:{id},data}));
+}
 
-    return NextResponse.json({
-      success: true,
-      message: "Notice deleted",
-    });
-  } catch (error) {
-    console.error("DELETE NOTICE ERROR")
-    return NextResponse.json(
-      { success: false, message: "Something went wrong" },
-      { status: 500 }
-    );
-  }
+export async function DELETE(req:Request,context:Context) {
+  const id = Number((await context.params).id);
+  return remove(req,id,()=>prisma.notice.delete({where:{id},select:{id:true}}));
 }

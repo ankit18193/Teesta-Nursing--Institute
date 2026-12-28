@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import CoursesLayout from "@/components/courses/CoursesLayout";
 
 export default function GNMPage() {
@@ -12,7 +13,7 @@ export default function GNMPage() {
         <section className="relative h-[300px] md:h-[380px] rounded-3xl overflow-hidden flex items-center">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw"
               src="/images/courses/gnm.jpg"
               alt="GNM Nursing"
               className="w-full h-full object-cover"
@@ -38,7 +39,7 @@ export default function GNMPage() {
         <div className="grid md:grid-cols-2 gap-10 items-center">
 
           <div className="overflow-hidden rounded-2xl shadow-lg">
-            <img
+            <ResponsiveImage
               src="/images/courses/GNM2.png"
               alt="GNM Nursing"
               className="w-full h-[320px] object-cover hover:scale-105 transition duration-500"

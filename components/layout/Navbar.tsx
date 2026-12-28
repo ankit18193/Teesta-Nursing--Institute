@@ -22,6 +22,7 @@ const navLinks = [
     name: "Programmes",
     href: "/courses",
     dropdown: [
+      { name: "All courses", href: "/courses" },
       { name: "GNM", href: "/courses/gnm" },
       { name: "B.Sc.", href: "/courses/bsc" },
       { name: "B Pharma", href: "/courses/bpharma" },
@@ -62,27 +63,30 @@ export default function Navbar() {
     <nav className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
 
       {/* 🔥 FIXED: removed fixed height + responsive padding */}
-      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-3 py-3 sm:px-4 md:px-10 md:py-5">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-2 md:px-8 md:py-2">
 
         {/* LEFT → LOGO + NAME */}
-        <div className="ml-0 flex min-w-0 flex items-center gap-2 sm:gap-3 md:ml-5 md:gap-5 lg:flex-none">
+        <div className="ml-0 flex min-w-0 items-center gap-2 sm:gap-3 md:gap-5 lg:flex-none">
 
           {/* 🔥 FIXED: responsive logo */}
+          <Link href="/" aria-label="Teesta home">
           <Image
-            src="/images/navbar/nav.jpg"
-            alt="Teesta Nursing Institute"
-            width={500}
-            height={100}
+            src="/images/navbar/Untitled.png"
+            alt="Teesta Group of Institution"
+            width={2303}
+            height={944}
+            priority
             className="object-contain flex-shrink-0
 
-  h-[60px]
+  h-[64px]
   sm:h-[80px]
-  md:h-[110px]
-  lg:h-[120px]
-  xl:h-[150px]
+  md:h-[96px]
+  lg:h-[110px]
+  xl:h-[135px]
 
   w-auto"
           />
+          </Link>
 
 
 
@@ -95,10 +99,10 @@ export default function Navbar() {
             <div key={link.name} className="relative group py-2">
 
               {link.dropdown ? (
-                <div className="flex items-center gap-1 px-3 py-2 rounded-full text-primary whitespace-nowrap cursor-default">
+                <button type="button" className="flex items-center gap-1 px-3 py-2 rounded-full text-primary whitespace-nowrap">
                   {link.name}
                   <ChevronDown size={16} />
-                </div>
+                </button>
               ) : (
                 <Link
                   href={link.href}
@@ -112,7 +116,7 @@ export default function Navbar() {
               {link.dropdown && (
                 <div
                   className="absolute left-0 top-full mt-1 w-56 bg-white shadow-lg border border-gray-100 rounded-md 
-                  opacity-0 invisible group-hover:opacity-100 group-hover:visible 
+                  opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:visible group-focus-within:opacity-100
                   translate-y-2 group-hover:translate-y-0
                   transition-all duration-200 z-50"
                 >
@@ -161,7 +165,7 @@ export default function Navbar() {
 
       {/* 🔥 NEW: MOBILE MENU */}
       {open && (
-        <div className="border-t bg-white px-4 pb-4 lg:hidden">
+        <div className="max-h-[65vh] overflow-y-auto border-t bg-white px-4 pb-4 lg:hidden">
           <div className="flex flex-col">
             {navLinks.map((link) => (
               <div key={link.name} className="border-b border-gray-200">

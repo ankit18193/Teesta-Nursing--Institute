@@ -1,8 +1,12 @@
 "use client";
+import ResponsiveImage from "@/components/common/ResponsiveImage";
+import SubmissionForm from "@/components/common/SubmissionForm";
+import { useContact } from "@/components/common/ContactProvider";
 
 import ContactLayout from "@/components/contact/ContactLayout";
 
 export default function ContactPage() {
+  const contact = useContact();
   return (
     <ContactLayout>
 
@@ -12,7 +16,7 @@ export default function ContactPage() {
         <section className="relative rounded-3xl overflow-hidden">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/outh.jpg"
               className="w-full h-full object-cover"
             />
@@ -41,37 +45,7 @@ export default function ContactPage() {
               Send a Message
             </h2>
 
-            <div className="grid gap-4">
-
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
-              />
-
-              <input
-                type="email"
-                placeholder="Email Address"
-                className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
-              />
-
-              <input
-                type="tel"
-                placeholder="Phone Number"
-                className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
-              />
-
-              <textarea
-                placeholder="Your Message"
-                rows={4}
-                className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
-              ></textarea>
-
-              <button className="bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary/90 transition shadow">
-                Send Message
-              </button>
-
-            </div>
+            <SubmissionForm kind="contact" />
 
           </div>
 
@@ -90,7 +64,7 @@ export default function ContactPage() {
                 <div>
                   <p className="text-sm font-medium text-gray-700">Address</p>
                   <p className="text-sm text-gray-600">
-                  MFV3 + 5FP, Teesta Campus, VIP Road, South Shanti Nagar, Ananda Pally, Siliguri, West Bengal- 734006
+                  {contact.address}
                   </p>
                 </div>
               </div>
@@ -101,7 +75,7 @@ export default function ContactPage() {
                 <div>
                   <p className="text-sm font-medium text-gray-700">Phone</p>
                   <p className="text-sm text-gray-600">
-                    +91-9771406258 | +91-9733135555
+                    {contact.phone}
                   </p>
                 </div>
               </div>
@@ -112,14 +86,14 @@ export default function ContactPage() {
                 <div>
                   <p className="text-sm font-medium text-gray-700">Email</p>
                   <p className="text-sm text-gray-600">
-                    info@teesta.edu.in
+                    {contact.email}
                   </p>
                 </div>
               </div>
 
               {/* CTA */}
               <a
-                href="tel:+919876543210"
+                href={"tel:"+contact.phone.split("|")[0].replace(/[^+0-9]/g,"")}
                 className="inline-block mt-3 px-5 py-2 bg-primary text-white rounded-lg shadow hover:bg-primary/90 transition"
               >
                 Call Now

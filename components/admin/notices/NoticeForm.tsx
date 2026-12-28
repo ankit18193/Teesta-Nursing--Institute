@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 /* ✅ TYPES */
 type Notice = {
@@ -18,16 +18,11 @@ export default function NoticeForm({
   onClose,
   initialData,
 }: NoticeFormProps) {
-  const [title, setTitle] = useState("");
-  const [desc, setDesc] = useState("");
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [desc, setDesc] = useState(initialData?.desc ?? "");
 
   /* ✅ PREFILL DATA FOR EDIT */
-  useEffect(() => {
-    if (initialData) {
-      setTitle(initialData.title);
-      setDesc(initialData.desc);
-    }
-  }, [initialData]);
+
 
   /* ✅ SUBMIT HANDLER (UI ONLY) */
   const handleSubmit = () => {

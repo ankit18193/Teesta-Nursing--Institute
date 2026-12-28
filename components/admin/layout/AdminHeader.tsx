@@ -3,6 +3,17 @@
 import { LogOut, User } from "lucide-react";
 
 export default function AdminHeader() {
+  async function logout() {
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error();
+      localStorage.removeItem("token");
+      window.location.replace("/admin/login");
+    } catch {
+      alert("Sign out failed. Please try again.");
+    }
+  }
+
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between
                        px-6 py-4
@@ -32,7 +43,7 @@ export default function AdminHeader() {
         </div>
 
         {/* Logout Button */}
-        <button
+        <button onClick={logout}
           className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium
                      text-red-500 hover:text-white
                      hover:bg-red-500

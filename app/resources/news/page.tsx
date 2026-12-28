@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import ResourcesLayout from "@/components/resources/ResourcesLayout";
 import NewsPreviewModal from "@/components/resources/NewsPreviewModal";
 import { useState } from "react";
@@ -12,43 +13,11 @@ interface NewsItem {
   pdf?: string;
 }
 
-const fetchedNewsData = [
-  {
-    title: "Annual Function 2026",
-    description:
-      "Our annual function was celebrated with great enthusiasm, showcasing student talent.",
-    date: "2026-03-20T10:30:00",
-    image: "/images/resources/newsHead.jpg",
-    pdf: "/pdfs/exam.pdf",
-  },
-  {
-    title: "Admissions Open 2026",
-    description:
-      "Admissions are now open for all nursing and pharmacy programs.",
-    date: "2026-04-01T09:00:00",
-    image: "/images/hospitals/h2.jpg",
-  },
-  {
-    title: "Old Alumni Meet",
-    description:
-      "Alumni from all over the country joined us for a nostalgic evening.",
-    date: "2026-01-15T14:15:00",
-    image: "/images/hospitals/h3.jpg",
-  },
-  {
-    title: "New Lab Facility",
-    description:
-      "We have introduced a new advanced clinical lab for hands-on training.",
-    date: "2026-04-02T14:15:00",
-    image: "/images/hospitals/h4.jpg",
-  },
-];
+import { useRecords } from "@/lib/useRecords";
 
 export default function NewsPage() {
-  const sortedNews = [...fetchedNewsData].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
-
+  const {rows,status} = useRecords<NewsItem & {createdAt:string}>("/news");
+  const sortedNews = rows.map(row=>({...row,date:row.createdAt,image:row.image||"/images/resources/Nhead.jpg"}));
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
 
   const featured = sortedNews[0];
@@ -58,12 +27,13 @@ export default function NewsPage() {
     <ResourcesLayout title="News & Events">
 
       <div className="space-y-16">
+        <p role="status">{status}</p>
 
         {/* 🔥 HERO */}
         <section className="relative rounded-3xl overflow-hidden">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/resources/Nhead.jpg"
               className="w-full h-full object-cover"
             />
@@ -91,7 +61,7 @@ export default function NewsPage() {
           >
 
             <div className="rounded-2xl overflow-hidden shadow-md">
-              <img
+              <ResponsiveImage alt={featured.title}
                 src={featured.image}
                 className="w-full h-[300px] object-cover group-hover:scale-105 transition duration-500"
               />
@@ -131,7 +101,7 @@ export default function NewsPage() {
               {/* IMAGE */}
               <div className="relative aspect-[4/3] overflow-hidden">
 
-                <img
+                <ResponsiveImage sizes="100vw"
                   src={item.image}
                   alt={item.title}
                   className="w-full h-full object-cover group-hover:scale-110 transition duration-500"

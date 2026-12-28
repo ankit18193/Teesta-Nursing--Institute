@@ -1,3 +1,4 @@
+import Downloads from "./Downloads";
 import Link from "next/link";
 import HeroSlider from "./HeroSlider";
 
@@ -20,7 +21,7 @@ export default function ResourcesLayout({
 
       {/* 🔥 BREADCRUMB */}
       <div className="max-w-7xl mx-auto px-6 pt-8">
-        <div className="bg-white border border-gray-100 rounded-xl px-5 py-3 shadow-sm inline-flex items-center gap-3">
+        <div className="bg-white border border-gray-100 rounded-xl px-5 py-3 shadow-sm inline-flex max-w-full flex-wrap items-center gap-2">
 
           <Link
             href="/"
@@ -45,10 +46,10 @@ export default function ResourcesLayout({
       </div>
 
       {/* 🔥 MAIN LAYOUT */}
-      <div className="max-w-7xl mx-auto flex gap-10 py-10 px-6">
+      <div className="max-w-7xl mx-auto flex flex-col-reverse lg:flex-row gap-6 xl:gap-10 py-5 lg:py-10 px-3 sm:px-6">
 
         {/* SIDEBAR */}
-        <div className="w-[300px] flex flex-col gap-6">
+        <div className="w-full lg:w-[250px] xl:w-[300px] lg:shrink-0 flex flex-col gap-6">
 
           {/* 🔥 RESOURCES LIST */}
           <div className="bg-primary text-white rounded-2xl p-6 shadow-md">
@@ -81,42 +82,13 @@ export default function ResourcesLayout({
               Quick <span className="text-primary">Downloads</span>
             </h3>
 
-            <div className="space-y-4">
-
-              <div className="bg-gray-50 p-4 rounded-lg border hover:shadow-sm transition">
-                <p className="font-medium text-sm mb-1">
-                  College Brochure
-                </p>
-                <a
-                  href="/pdf/application.pdf"
-                  target="_blank"
-                  className="text-sm text-primary hover:underline"
-                >
-                  Download PDF
-                </a>
-              </div>
-
-              <div className="bg-gray-50 p-4 rounded-lg border hover:shadow-sm transition">
-                <p className="font-medium text-sm mb-1">
-                  Prospectus
-                </p>
-                <a
-                  href="/pdf/prospectus.pdf"
-                  target="_blank"
-                  className="text-sm text-primary hover:underline"
-                >
-                  Download PDF
-                </a>
-              </div>
-
-            </div>
-
+            <Downloads/>
           </div>
 
         </div>
 
         {/* CONTENT */}
-        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-10">
+        <div className="min-w-0 w-full lg:flex-1 break-words bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6 xl:p-10">
 
           <h1 className="text-2xl md:text-3xl font-bold text-primary mb-8">
             {title}

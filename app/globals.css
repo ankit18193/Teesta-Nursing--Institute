@@ -4,7 +4,7 @@
 
 html, body {
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .container-custom {
@@ -116,7 +116,7 @@ button, a {
   /* GLASS SECTION BACKGROUND */
   .glass-section {
     position: relative;
-    background-image: url('/images/hero/hero1.jpg');
+    isolation: isolate;
     background-size: cover;
     background-position: center;
     background-attachment: scroll; /* 🔥 THIS LINE */
@@ -140,7 +140,7 @@ button, a {
   /* GLASS SECTION for Testimonials BACKGROUND */
   .glass-testimonials {
     position: relative;
-    background-image: url('/images/hero/hero2.jpg');
+    isolation: isolate;
     background-size: cover;
     background-position: center;
     background-attachment: scroll;
@@ -176,4 +176,12 @@ button, a {
 
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(to bottom, #38bdf8, #1e40af);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

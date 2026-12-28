@@ -129,6 +129,7 @@ export default function WhyChooseUs() {
               src="/images/why/why1.jpg"
               alt="Clinical Training"
               fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover object-[center_50%]"
             />
             

@@ -1,0 +1,12 @@
+{
+  "name": "teesta-aws-release",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-sts": "3.1197.0",
+    "@aws-sdk/client-lambda": "3.1197.0",
+    "@aws-sdk/client-iam": "3.1197.0",
+    "@aws-sdk/client-cloudwatch-logs": "3.1197.0",
+    "@aws-sdk/client-ecr": "3.1197.0",
+    "@aws-sdk/client-secrets-manager": "3.1197.0"
+  }
+}

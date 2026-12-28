@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import CoursesLayout from "@/components/courses/CoursesLayout";
 
 export default function BScPage() {
@@ -12,7 +13,7 @@ export default function BScPage() {
         <section className="relative h-[300px] md:h-[380px] rounded-3xl overflow-hidden flex items-center">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw"
               src="/images/courses/bsc.jpg"
               alt="B.Sc Nursing"
               className="w-full h-full object-cover"
@@ -39,7 +40,7 @@ export default function BScPage() {
 
           <div className="w-full">
             <div className="aspect-[4/3] sm:aspect-[16/10] md:aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
-              <img
+              <ResponsiveImage sizes="100vw"
                 src="/images/courses/bsc2.png"
                 alt="B.Sc Nursing"
                 className="w-full h-full object-cover object-center hover:scale-105 transition duration-500"

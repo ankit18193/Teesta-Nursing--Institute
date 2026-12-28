@@ -1,10 +1,12 @@
 "use client";
+import { useContact } from "@/components/common/ContactProvider";
 
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Phone, Mail } from "lucide-react";
 import { SiInstagram, SiFacebook, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
+import { SOCIAL_LINKS } from "@/lib/social";
 
 
 
@@ -26,11 +28,12 @@ const quickLinks = [
 
 
 export default function Footer() {
+    const contact = useContact();
     const [openSection, setOpenSection] = useState<"quickLinks" | "programmes" | null>("quickLinks");
 
     return (
         <footer className="border-t border-primary/20 bg-[#05070c] pb-10 pt-10 text-gray-300 font-inter sm:pt-12 md:pt-16">
-            <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-16">
+            <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
 
                 {/* TOP SECTION */}
                 <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-12 lg:gap-14">
@@ -61,41 +64,67 @@ export default function Footer() {
                         </div>
 
                         <p className="mb-4 max-w-xl pr-0 text-[14px] leading-relaxed text-gray-500 sm:text-[14px] sm:pr-4 md:text-[13px]">
-                            MFV3 + 5FP, Teesta Campus,  VIP Road, South Shanti Nagar, Ananda Pally, Siliguri, West Bengal- 734006
+                            {contact.address}
                         </p>
 
                         <div className="mb-6 space-y-2 text-[14px] text-gray-500 sm:text-[14px] md:text-[13px]">
                             <p className="flex flex-wrap items-center gap-2 transition hover:text-accent cursor-pointer">
                                 <Phone size={14} className="text-purple-500" />
-                                +91-9771406258 | +91-9733135555
+                                {contact.phone}
                             </p>
                             <p className="flex flex-wrap items-center gap-2 transition hover:text-accent cursor-pointer">
                                 <Mail size={14} className="text-purple-500" />
-                                info@teesta.edu.in
+                                {contact.email}
                             </p>
                         </div>
+
 
                         <div className="mb-2 text-[22px] font-semibold text-white sm:text-[20px] md:text-[14px]">
                             Connect With Us
                         </div>
 
                         <div className="flex gap-3">
-                            <a href="#" className="bg-[#3b5998] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition">
+                            <a
+                                href={SOCIAL_LINKS.facebook}
+                                aria-label="Facebook"
+                                target={SOCIAL_LINKS.facebook.startsWith("http") ? "_blank" : undefined}
+                                rel={SOCIAL_LINKS.facebook.startsWith("http") ? "noopener noreferrer" : undefined}
+                                className="bg-[#3b5998] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition"
+                            >
                                 <SiFacebook size={16} />
                             </a>
 
-                            <a href="#" className="bg-[#00acee] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition">
+                            <a
+                                href={SOCIAL_LINKS.x}
+                                aria-label="X"
+                                target={SOCIAL_LINKS.x.startsWith("http") ? "_blank" : undefined}
+                                rel={SOCIAL_LINKS.x.startsWith("http") ? "noopener noreferrer" : undefined}
+                                className="bg-[#00acee] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition"
+                            >
                                 <SiX size={16} />
                             </a>
 
-                            <a href="#" className="bg-[#c4302b] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition">
+                            <a
+                                href={SOCIAL_LINKS.youtube}
+                                aria-label="YouTube"
+                                target={SOCIAL_LINKS.youtube.startsWith("http") ? "_blank" : undefined}
+                                rel={SOCIAL_LINKS.youtube.startsWith("http") ? "noopener noreferrer" : undefined}
+                                className="bg-[#c4302b] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition"
+                            >
                                 <SiYoutube size={16} />
                             </a>
 
-                            <a href="#" className="bg-gradient-to-tr from-[#f09433] via-[#e6683c] to-[#bc1888] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition">
+                            <a
+                                href={SOCIAL_LINKS.instagram}
+                                aria-label="Instagram"
+                                target={SOCIAL_LINKS.instagram.startsWith("http") ? "_blank" : undefined}
+                                rel={SOCIAL_LINKS.instagram.startsWith("http") ? "noopener noreferrer" : undefined}
+                                className="bg-gradient-to-tr from-[#f09433] via-[#e6683c] to-[#bc1888] p-2 rounded-full text-white hover:opacity-80 hover:scale-110 transition"
+                            >
                                 <SiInstagram size={16} />
                             </a>
                         </div>
+
                     </div>
 
                     {/* COLUMN 2 */}
@@ -183,27 +212,11 @@ export default function Footer() {
                 {/* BOTTOM SECTION */}
                 <div className="grid grid-cols-1 gap-8 border-t border-gray-800/80 pt-10 sm:gap-10 md:grid-cols-12">
 
-                    {/* Subscribe */}
-                    <div className="md:col-span-4">
-                        <h3 className="text-[14px] font-bold text-white mb-3">Subscribe Us</h3>
-                        <div className="flex h-[42px] w-full max-w-sm">
-                            <input
-                                type="email"
-                                placeholder="Your Email"
-                                className="w-full px-4 text-[14px] text-gray-800 bg-white/90 backdrop-blur outline-none rounded-l-md focus:ring-2 focus:ring-accent"
-                            />
-                            <button className="rounded-r-md bg-primary px-4 text-[13px] font-medium text-white transition hover:bg-primary/90 sm:px-6 sm:text-[14px]">
-                                Subscribe
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Call */}
+                    <div className="md:col-span-4"><Link href="/resources/application" className="text-white underline">Apply for admission</Link></div>
                     <div className="md:col-span-2">
                         <h3 className="text-[14px] font-bold text-white mb-3">Call Us Now</h3>
                         <div className="space-y-1 text-[14px] font-medium text-yellow-400">
-                            <p>+91-9771406258</p>
-                            <p>+91-9733135555</p>
+                            <p>{contact.phone}</p>
                         </div>
                     </div>
 

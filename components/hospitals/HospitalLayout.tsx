@@ -48,7 +48,7 @@ export default function HospitalLayout({
 
       {/* 🔥 BREADCRUMB */}
       <div className="max-w-7xl mx-auto px-6 pt-8">
-        <div className="bg-white border rounded-xl px-5 py-3 shadow-sm flex gap-2 text-sm">
+        <div className="bg-white border rounded-xl px-5 py-3 shadow-sm flex flex-wrap gap-2 text-sm">
           <Link href="/" className="text-gray-500 hover:text-primary">
             Home
           </Link>
@@ -62,10 +62,10 @@ export default function HospitalLayout({
       </div>
 
       {/* 🔥 MAIN */}
-      <div className="max-w-7xl mx-auto flex gap-10 py-10 px-6">
+      <div className="max-w-7xl mx-auto flex flex-col-reverse lg:flex-row gap-6 xl:gap-10 py-5 lg:py-10 px-3 sm:px-6">
 
         {/* 🔥 SIDEBAR */}
-        <div className="w-[280px]">
+        <div className="w-full lg:w-[250px] xl:w-[280px] lg:shrink-0">
           <div className="bg-primary text-white rounded-2xl p-6 shadow-md">
             <h2 className="text-lg font-semibold mb-5">
               Our Hospitals
@@ -94,7 +94,7 @@ export default function HospitalLayout({
         </div>
 
         {/* 🔥 CONTENT */}
-        <div className="flex-1 bg-white rounded-2xl shadow-sm border p-8">
+        <div className="min-w-0 w-full lg:flex-1 break-words bg-white rounded-2xl shadow-sm border p-4 sm:p-8">
           {children}
         </div>
 

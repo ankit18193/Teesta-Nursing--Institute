@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import { useEffect, useState, useRef } from "react";
 
 const slides = [
@@ -64,7 +65,7 @@ export default function HeroSlider() {
             }`}
           >
             {/* IMAGE */}
-            <img
+            <ResponsiveImage sizes="100vw"
               src={slide.image}
               alt={slide.title}
               className="absolute inset-0 w-full h-full object-cover"

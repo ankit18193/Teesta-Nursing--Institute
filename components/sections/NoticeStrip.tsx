@@ -13,29 +13,14 @@ interface NoticeItem {
   pdf?: string;
 }
 
-const notices = [
-  {
-    title: "Examination Notice",
-    description:
-      "Final examination schedule for GNM, B.Sc Nursing, and Pharmacy courses has been published.",
-    pdf: "/pdfs/exam.pdf", // ✅ added
-  },
-  {
-    title: "Admission Open 2026",
-    description:
-      "Applications are now open for the 2026 academic session.",
-  },
-  {
-    title: "Clinical Training Update",
-    description:
-      "New hospital-based training modules have been introduced.",
-    pdf: "/pdfs/training.pdf", // ✅ added
-  },
-];
+import { useRecords } from "@/lib/useRecords";
 
 export default function NoticeStrip() {
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
 
+  const {rows} = useRecords<{title:string;content:string}>("/notices");
+  const notices = rows.map(row=>({title:row.title,description:row.content}));
+  if (!notices.length) return null;
   return (
     <section className="relative z-30 mt-10 mb-6 px-6">
       <div className="container-custom">
@@ -48,14 +33,14 @@ export default function NoticeStrip() {
               delay: 5500,
               disableOnInteraction: false,
             }}
-            loop
+            loop={notices.length>1}
           >
             {notices.map((item, index) => (
               <SwiperSlide key={index}>
                 {/* 🔥 CLICKABLE BAR */}
-                <div
+                <button type="button"
                   onClick={() => setSelectedNotice(item)}
-                  className="cursor-pointer group
+                  className="w-full cursor-pointer group
                              bg-gradient-to-r from-[#4FC3F7] to-[#1E6FA8]
                              text-center rounded-xl px-8 py-5
                              shadow-md hover:shadow-xl
@@ -77,7 +62,7 @@ export default function NoticeStrip() {
                   <div className="mt-3 text-xs text-white/70 opacity-0 group-hover:opacity-100 transition">
                     Click to view more →
                   </div>
-                </div>
+                </button>
               </SwiperSlide>
             ))}
           </Swiper>

@@ -1,7 +1,8 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -10,17 +11,13 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const router = useRouter();
+
 
   const handleLogin = async () => {
     setLoading(true);
     setError("");
 
     try {
-      // console.log("Sending login request to:", "/api/auth/login");
-      console.log("Email:", email);
-      
-      // Use fetch directly instead of api client for debugging
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
@@ -32,24 +29,15 @@ export default function AdminLogin() {
         }),
       });
 
-      console.log("Response status:", response.status);
-      
       const data = await response.json();
-      console.log("Response data:", data);
-
-      if (response.ok && data.token) {
-        localStorage.setItem("token", data.token);
-        setLoading(false);
-        console.log("Token stored, redirecting...");
-        // router.push("/admin");
-        //  window.location.href = "/admin";
-        router.replace("/admin");
+      if (response.ok && data.success) {
+        localStorage.removeItem("token");
+        window.location.replace("/admin");
       } else {
         setError(data.message || "Login failed. Please check your credentials.");
         setLoading(false);
       }
-    } catch (error: any) {
-      console.error("Login error:", error);
+    } catch {
       setError("Network error. Please check if server is running.");
       setLoading(false);
     }
@@ -60,7 +48,7 @@ export default function AdminLogin() {
                 bg-gradient-to-br from-blue-200 via-white to-blue-300 overflow-hidden">
 
       {/* Background Watermark */}
-      <img
+      <ResponsiveImage
         src="/images/logos/Teesta.png"
         alt="bg-logo"
         className="absolute opacity-[0.08] w-[1000px] max-w-[90%]"
@@ -79,7 +67,7 @@ export default function AdminLogin() {
 
         {/* Branding */}
         <div className="relative flex flex-col items-center text-center mb-8">
-          <img
+          <ResponsiveImage
             src="/images/logos/Teesta.png"
             alt="Teesta Nursing Institute"
             width={150}
@@ -101,24 +89,24 @@ export default function AdminLogin() {
         </h2>
 
         {/* Form */}
-        <div className="relative space-y-5">
+        <form onSubmit={event=>{event.preventDefault(); if (!loading) void handleLogin();}} className="relative space-y-5">
           <input
-            type="email"
+            required name="email" aria-label="Email" type="email" autoComplete="username"
             placeholder="Email address"
             className="w-full border border-white/30 bg-white/30 px-4 py-3 rounded-xl backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-800 transition"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+
           />
 
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
-              placeholder="Password"
+              required name="password" aria-label="Password" placeholder="Password" autoComplete="current-password"
               className="w-full border border-white/30 bg-white/30 px-4 py-3 rounded-xl backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-800 transition"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+
             />
 
             <button
@@ -135,7 +123,7 @@ export default function AdminLogin() {
           )}
 
           <button
-            onClick={handleLogin}
+            type="submit"
             disabled={loading}
             className="w-full bg-primary text-white py-3 rounded-xl font-semibold
               shadow-md hover:shadow-lg hover:-translate-y-[1px] hover:bg-primary/90
@@ -145,14 +133,9 @@ export default function AdminLogin() {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-        </div>
+        </form>
 
-        <p className="text-sm text-center mt-6 text-gray-600">
-          Forgot password?{" "}
-          <span className="text-blue-700 cursor-pointer hover:underline">
-            Reset here
-          </span>
-        </p>
+
       </div>
     </div>
   );

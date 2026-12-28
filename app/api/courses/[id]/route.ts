@@ -1,36 +1,19 @@
 import { prisma } from "@/lib/prisma";
-import { NextResponse,NextRequest } from "next/server";
-import { checkAuth } from "@/lib/auth";
+import { courses, mutate, remove, fail, run, type Context } from "@/lib/content";
 
-// DELETE course
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const user = checkAuth(req);
-    const {id}= await params;
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 }
-      );
-    }
+export async function GET(_req:Request,context:Context) {
+  const id = Number((await context.params).id);
+  if (!Number.isSafeInteger(id)||id<1) return fail("Invalid ID");
+  return run(()=>prisma.course.findUniqueOrThrow({where:{id}}));
+}
 
-    await prisma.course.delete({
-      where: { id: Number(id) },
-    });
+export async function PATCH(req:Request,context:Context) {
+  const id = Number((await context.params).id);
+  if (!Number.isSafeInteger(id)||id<1) return fail("Invalid ID");
+  return mutate(req,courses,data=>prisma.course.update({where:{id},data}));
+}
 
-    return NextResponse.json({
-      success: true,
-      message: "Course deleted successfully",
-    });
-  } catch (error: any) {
-    console.error("DELETE COURSE ERROR:", error);
-
-    return NextResponse.json(
-      { success: false, message: "Something went wrong" },
-      { status: 500 }
-    );
-  }
+export async function DELETE(req:Request,context:Context) {
+  const id = Number((await context.params).id);
+  return remove(req,id,()=>prisma.course.delete({where:{id},select:{id:true}}));
 }

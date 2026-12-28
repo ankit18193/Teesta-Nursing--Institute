@@ -117,6 +117,7 @@ export default function Hospitals() {
                     src={item.image}
                     alt={item.name}
                     fill
+                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
                     className="object-cover group-hover:scale-110 transition duration-500"
                   />
                 </div>

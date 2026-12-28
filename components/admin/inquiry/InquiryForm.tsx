@@ -1,6 +1,7 @@
 "use client";
+import { isAxiosError } from "axios";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import api from "@/lib/api"
 
 type Inquiry = {
@@ -9,55 +10,50 @@ type Inquiry = {
   phone: string;
   email: string;
   message: string;
+  course?: string;
 };
 
 type Props = {
   onClose: () => void;
+  onSuccess?: () => void;
   initialData?: Inquiry;
 };
 
-export default function InquiryForm({ onClose, initialData }: Props) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+export default function InquiryForm({ onClose, onSuccess, initialData }: Props) {
+  const [busy,setBusy]=useState(false);
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [phone, setPhone] = useState(initialData?.phone ?? "");
+  const [email, setEmail] = useState(initialData?.email ?? "");
+  const [course,setCourse]=useState(initialData?.course ?? "");
+  const [message, setMessage] = useState(initialData?.message ?? "");
 
-  useEffect(() => {
-    if (initialData) {
-      setName(initialData.name);
-      setPhone(initialData.phone);
-      setEmail(initialData.email);
-      setMessage(initialData.message);
-    }
-  }, [initialData]);
+
 
 const handleSubmit = async () => {
-  if (!name || !phone) return;
+  if (busy) return;
+  if (!name.trim() || !phone.trim()) return alert("Enter the name and phone number.");
+  setBusy(true);
 
   try {
-    const res = await api.post("/inquiry", {
-      name,
-      phone,
-      email,
-      message,
-    });
+    const fields={name,phone,email,message,course};
+    const res=initialData?.id ? await api.patch("/inquiry/"+initialData.id,fields) : await api.post("/inquiry",fields);
 
     if (!res.data.success) {
       alert(res.data.message);
       return;
     }
 
-    alert("Inquiry added ✅");
+    onSuccess?.();
     onClose();
-  } catch (err: any) {
-    alert(err.response?.data?.message || "Error");
-  }
+  } catch (err) {
+    alert(isAxiosError(err) && err.response?.data?.message || "Error");
+  } finally {setBusy(false);}
 };
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
+      <div className="bg-white max-h-[90dvh] overflow-y-auto rounded-xl p-6 w-full max-w-md shadow-lg">
 
         <h2 className="text-lg font-semibold mb-4">
           {initialData ? "Edit Inquiry" : "Add Inquiry"}
@@ -86,6 +82,7 @@ const handleSubmit = async () => {
             className="w-full px-3 py-2 border rounded-lg text-sm"
           />
 
+          <input placeholder="Course" value={course} onChange={e=>setCourse(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-sm"/>
           <textarea
             placeholder="Message"
             value={message}
@@ -106,7 +103,7 @@ const handleSubmit = async () => {
           </button>
 
           <button
-            onClick={handleSubmit}
+            disabled={busy} onClick={handleSubmit}
             className="px-4 py-2 bg-primary text-white rounded-lg text-sm"
           >
             {initialData ? "Update" : "Save"}

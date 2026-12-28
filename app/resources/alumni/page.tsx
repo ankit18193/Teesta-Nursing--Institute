@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import ResourcesLayout from "@/components/resources/ResourcesLayout";
 
 const alumni = [
@@ -7,19 +8,19 @@ const alumni = [
     name: "Anjali Sharma",
     role: "GNM Nursing (2022)",
     company: "Apollo Hospital, Bangalore",
-    image: "/images/life/student.png",
+    image: "/images/life/students.png",
   },
   {
     name: "Rahul Verma",
     role: "B.Pharm (2021)",
     company: "Clinical Pharmacist, Delhi",
-    image: "/images/life/student.png",
+    image: "/images/life/students.png",
   },
   {
     name: "Priya Singh",
     role: "B.Sc Nursing (2023)",
     company: "AIIMS, Delhi",
-    image: "/images/life/student.png",
+    image: "/images/life/students.png",
   },
 ];
 
@@ -33,7 +34,7 @@ export default function AlumniPage() {
         <section className="relative rounded-3xl overflow-hidden">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/activity1.jpg"
               className="w-full h-full object-cover"
             />
@@ -85,7 +86,7 @@ export default function AlumniPage() {
               {/* PROFILE */}
               <div className="flex items-center gap-4 mb-4">
 
-                <img
+                <ResponsiveImage alt={item.name}
                   src={item.image}
                   className="w-14 h-14 rounded-full object-cover"
                 />
@@ -132,7 +133,7 @@ export default function AlumniPage() {
         {/* 🔥 CTA */}
         <section className="relative rounded-3xl bg-primary text-white p-10 text-center overflow-hidden">
 
-          <div className="absolute inset-0 opacity-10 bg-[url('/images/life/campus.png')] bg-cover"></div>
+          <ResponsiveImage src="/images/life/campus.png" alt="" className="absolute inset-0 w-full h-full opacity-10 object-cover" />
 
           <div className="relative space-y-3">
             <h3 className="text-2xl font-semibold">
@@ -143,9 +144,9 @@ export default function AlumniPage() {
               Be part of our alumni network and continue your journey with Teesta.
             </p>
 
-            <button className="mt-4 bg-white text-primary px-6 py-2.5 rounded-lg font-medium hover:bg-gray-100 transition shadow-sm">
-              Join Alumni Network
-            </button>
+            <a href="/contact" className="inline-block mt-4 bg-white text-primary px-6 py-2.5 rounded-lg font-medium hover:bg-gray-100 transition shadow-sm">
+              Contact the alumni team
+            </a>
           </div>
 
         </section>

@@ -1,27 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-export default function AdminProtected({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const router = useRouter();
-  const [authorized, setAuthorized] = useState(false);
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-
-    if (!token) {
-      router.replace("/admin/login");
-    } else {
-      setAuthorized(true);
+// Revalidate cached admin views when returning via browser history.
+export default function AdminProtected({children}:{children:React.ReactNode}) {
+  useEffect(()=>{
+    function onRestore(event:PageTransitionEvent) {
+      if(event.persisted) window.location.reload();
     }
-  }, [router]);
-
-  if (!authorized) return null;
-
+    window.addEventListener("pageshow",onRestore);
+    return ()=>window.removeEventListener("pageshow",onRestore);
+  },[]);
   return <>{children}</>;
 }

@@ -1,3 +1,4 @@
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import LifeLayout from "@/components/life/LifeLayout";
 
 const features = [
@@ -36,7 +37,7 @@ export default function TransportPage() {
         <section className="relative rounded-3xl overflow-hidden">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/activity1.jpg"
               className="w-full h-full object-cover"
             />
@@ -58,7 +59,7 @@ export default function TransportPage() {
         {/* 🔥 IMAGE SECTION */}
         <section className="grid md:grid-cols-2 gap-6">
           <div className="rounded-2xl overflow-hidden shadow-sm">
-            <img
+            <ResponsiveImage sizes="100vw"
               src="/images/life/bus.jpg"
               alt="College Bus"
               className="w-full h-full object-cover hover:scale-105 transition duration-500"
@@ -66,7 +67,7 @@ export default function TransportPage() {
           </div>
 
           <div className="rounded-2xl overflow-hidden shadow-sm">
-            <img
+            <ResponsiveImage sizes="100vw"
               src="/images/life/bus2.jpg"
               alt="Transport Facility"
               className="w-full h-full object-cover hover:scale-105 transition duration-500"

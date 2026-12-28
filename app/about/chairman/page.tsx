@@ -1,3 +1,4 @@
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import AboutLayout from "@/components/about/AboutLayout";
 
 export default function ChairmanPage() {
@@ -8,9 +9,8 @@ export default function ChairmanPage() {
 
         {/* 🔥 IMAGE */}
         <div className="overflow-hidden rounded-2xl shadow-lg">
-          <img
-            src="/images/about/chairman.jpg"
-            alt="Chairman"
+          <ResponsiveImage
+            src="/images/logos/Teesta.png" alt="Teesta Nursing Institute"
             className="w-full h-[420px] object-cover hover:scale-105 transition duration-500"
           />
         </div>

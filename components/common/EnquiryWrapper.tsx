@@ -8,16 +8,17 @@ export default function EnquiryWrapper({
 }: {
   children: React.ReactNode;
 }) {
-    const [showModal, setShowModal] = useState(true);
+    const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const alreadyShown = sessionStorage.getItem("enquiryShown");
 
     if (!alreadyShown) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setShowModal(true);
         sessionStorage.setItem("enquiryShown", "true");
       }, 3000);
+      return () => clearTimeout(timer);
     }
   }, []);
 

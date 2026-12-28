@@ -2,8 +2,8 @@
 import ImagePreviewModal from "@/components/life/ImagePreviewModal";
 
 
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useState } from "react";
+import { useRecords } from "@/lib/useRecords";
 import LifeLayout from "@/components/life/LifeLayout";
 import Image from "next/image";
 
@@ -13,30 +13,11 @@ interface GalleryItem {
 }
 
 export default function GalleryPage() {
-    const [images, setImages] = useState<GalleryItem[]>([]);
+    const {rows:images,status} = useRecords<GalleryItem>("/gallery");
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-    const fetchGallery = async () => {
-        try {
-            const res = await axios.get("/api/gallery");
-            setImages(res.data.data);
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
-    useEffect(() => {
-        fetchGallery();
-      
-        const interval = setInterval(() => {
-          fetchGallery();
-        }, 5000);
-      
-        return () => clearInterval(interval);
-      }, []);
-
     if (images.length === 0) {
-        return <div className="p-10 text-center">No images found</div>;
+        return <div className="p-10 text-center">{status}</div>;
     }
 
     return (

@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
+import CourseOptions from "@/components/common/CourseOptions";
+import { isAxiosError } from "axios";
 import api from "@/lib/api"
 
 export default function AdmissionQuery() {
@@ -80,8 +82,7 @@ const response = await api.post("/inquiry", {
         setError(result.message || "Failed to submit. Please try again.");
       }
     } catch (err) {
-      console.error("Submission error:", err);
-      setError("Network error. Please check your connection and try again.");
+      setError(isAxiosError(err) && err.response?.data?.message || "Unable to send. Please check your connection and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -93,8 +94,8 @@ const response = await api.post("/inquiry", {
 
         {/* LEFT CONTENT */}
         <motion.div
-          initial={{ opacity: 0, x: -60 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
         >
@@ -233,30 +234,30 @@ const response = await api.post("/inquiry", {
 
         {/* FORM */}
         <motion.div
-          initial={{ opacity: 0, x: 60 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="bg-softbg p-10 md:p-14 rounded-2xl shadow-xl border border-gray-200 mt-8 lg:mt-10"
+          className="min-w-0 bg-softbg p-5 sm:p-10 md:p-14 rounded-2xl shadow-xl border border-gray-200 mt-8 lg:mt-10"
         >
 
           <form className="space-y-5" onSubmit={handleSubmit} >
             {/* Success Message */}
             {success && (
-              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">
+              <div role="status" className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">
                 {success}
               </div>
             )}
 
             {/* Error Message */}
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
                 {error}
               </div>
             )}
             <input
               type="text"
-              name="name"
+              name="name" aria-label="Full name" required
               value={formData.name}
               onChange={handleChange}
               placeholder="Full Name"
@@ -267,7 +268,7 @@ const response = await api.post("/inquiry", {
             />
             <input
               type="tel"
-              name="phone"
+              name="phone" aria-label="Phone number" required
               value={formData.phone}
               onChange={handleChange}
               placeholder="Phone Number"
@@ -278,7 +279,7 @@ const response = await api.post("/inquiry", {
             />
 
             <select
-            name="course"
+            name="course" aria-label="Course"
             value={formData.course}
             onChange={handleChange}
             className="w-full px-5 py-3.5 rounded-xl border border-gray-300 bg-white text-dark
@@ -286,14 +287,11 @@ const response = await api.post("/inquiry", {
               transition cursor-pointer"
             >
               <option value="">Select Course</option>
-              <option value="GNM Nursing">GNM Nursing</option>
-              <option value="B.Sc Nursing">B.Sc Nursing</option>
-              <option value="B Pharma">B Pharma</option>
-              <option value="D Pharma">D Pharma</option>
+              <CourseOptions/>
             </select>
 
             <textarea
-              name="message"
+              name="message" aria-label="Message"
               value={formData.message}
               onChange={handleChange}
               rows={4}

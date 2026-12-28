@@ -1,0 +1,35 @@
+name: teesta-nursing
+
+x-database: &database
+  DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+  USE_HOST_DATABASE: "1"
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${TEESTA_PORT:-3001}:3000"
+    environment:
+      <<: *database
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:?Set CLOUDINARY_CLOUD_NAME in .env}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:?Set CLOUDINARY_API_KEY in .env}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?Set CLOUDINARY_API_SECRET in .env}
+      SITE_URL: ${SITE_URL:-http://localhost:${TEESTA_PORT:-3001}}
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  migrate:
+    profiles: ["maintenance"]
+    build:
+      context: .
+      target: migrate
+    environment: *database
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

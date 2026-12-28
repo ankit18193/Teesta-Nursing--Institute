@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  FileText,
   LayoutDashboard,
   Bell,
   Newspaper,
@@ -15,8 +16,11 @@ import {
 } from "lucide-react";
 
 const navItems = [
+  { name: "Account", href: "/admin/account", icon: Users },
+  { name: "Courses", href: "/admin/courses", icon: FileText },
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Leads", href: "/admin/leads", icon: Users },
+  { name: "Applications", href: "/admin/applications", icon: FileText },
   { name: "Inquiry", href: "/admin/inquiry", icon: MessageSquare },
   { name: "Notices", href: "/admin/notices", icon: Bell },
   { name: "News", href: "/admin/news", icon: Newspaper },
@@ -28,10 +32,11 @@ const navItems = [
 ];
 
 export default function AdminSidebar() {
+  const router = useRouter();
   const pathname = usePathname();
 
   return (
-    <aside className="w-[250px] min-h-screen
+    <aside className="w-full lg:w-[240px] lg:min-h-screen shrink-0
                       bg-white/80 backdrop-blur-md
                       border-r border-gray-200
                       shadow-sm flex flex-col">
@@ -47,19 +52,24 @@ export default function AdminSidebar() {
       </div>
 
       {/* 🔗 NAV */}
-      <nav className="flex flex-col p-4 gap-1">
+      <label className="lg:hidden block px-5 pb-4 text-sm font-medium">Admin section
+        <select className="w-full mt-1 bg-white rounded-lg border p-2" value={pathname} onChange={e=>router.push(e.target.value)}>
+          {navItems.map(item=><option key={item.href} value={item.href}>{item.name}</option>)}
+        </select>
+      </label>
+      <nav className="hidden lg:flex flex-col p-4 gap-1 whitespace-nowrap">
 
         {navItems.map((item) => {
           const Icon = item.icon;
 
           // ✅ Better active detection (fixes nested routes issue)
-          const isActive = pathname.startsWith(item.href);
+          const isActive = pathname === item.href;
 
           return (
             <Link
               key={item.name}
               href={item.href}
-              className={`group flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium
+              className={`group shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium
                           transition-all duration-200
                           ${
                             isActive

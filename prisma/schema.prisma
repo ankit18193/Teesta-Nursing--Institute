@@ -13,8 +13,11 @@ model Lead {
   phone     String
   course    String?
   message   String?
+  email     String?
   status    LeadStatus @default(NEW)
   createdAt DateTime   @default(now())
+
+  @@index([status, createdAt])
 }
 
 model Course {
@@ -37,9 +40,10 @@ model Testimonial {
 }
 
 model Admin {
-  id       Int    @id @default(autoincrement())
-  email    String @unique
-  password String
+  id             Int    @id @default(autoincrement())
+  email          String @unique
+  password       String
+  sessionVersion Int    @default(0)
 }
 
 model Notice {
@@ -57,17 +61,56 @@ model Gallery {
 }
 
 model Inquiry {
-  id        Int      @id @default(autoincrement())
-  name      String
-  phone     String
-  email     String?
-  message   String?
-  course    String?
-  createdAt DateTime @default(now())
+  convertedAt DateTime?
+  id          Int       @id @default(autoincrement())
+  name        String
+  phone       String
+  email       String?
+  message     String?
+  course      String?
+  createdAt   DateTime  @default(now())
+
+  @@index([convertedAt, createdAt])
 }
 
 enum LeadStatus {
   NEW
   CONTACTED
   CONVERTED
+}
+
+model News {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  image       String?
+  pdf         String?
+  createdAt   DateTime @default(now())
+}
+
+model Download {
+  id        Int      @id @default(autoincrement())
+  title     String
+  url       String
+  createdAt DateTime @default(now())
+}
+
+model Contact {
+  id      Int    @id @default(1)
+  address String
+  phone   String
+  email   String
+}
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  email     String
+  course    String
+  address   String
+  status    String   @default("Received")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

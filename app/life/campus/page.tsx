@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import LifeLayout from "@/components/life/LifeLayout";
 
 const features = [
@@ -35,7 +36,7 @@ export default function CampusPage() {
         <section className="relative rounded-3xl overflow-hidden">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/campus.png"
               className="w-full h-full object-cover"
             />
@@ -71,7 +72,7 @@ export default function CampusPage() {
           </div>
 
           <div className="rounded-2xl overflow-hidden shadow-lg">
-            <img
+            <ResponsiveImage alt=""
               src="/images/life/activity1.jpg"
               className="w-full h-[320px] object-cover"
             />
@@ -89,7 +90,7 @@ export default function CampusPage() {
             >
 
               {/* IMAGE */}
-              <img
+              <ResponsiveImage alt={item.title}
                 src={item.image}
                 className="w-full h-[260px] object-cover group-hover:scale-110 transition duration-500"
               />
@@ -150,7 +151,7 @@ export default function CampusPage() {
           </div>
 
           <div className="rounded-xl overflow-hidden">
-            <img
+            <ResponsiveImage alt=""
               src="/images/life/students.png"
               className="w-full h-[250px] object-cover"
             />
@@ -161,7 +162,7 @@ export default function CampusPage() {
         {/* 🔥 CTA (UPGRADED) */}
         <section className="relative overflow-hidden rounded-3xl bg-primary text-white p-10 text-center">
 
-          <div className="absolute inset-0 opacity-10 bg-[url('/images/life/campus.png')] bg-cover"></div>
+          <ResponsiveImage src="/images/life/campus.png" alt="" className="absolute inset-0 w-full h-full opacity-10 object-cover" />
 
           <div className="relative space-y-3">
             <h3 className="text-2xl font-semibold">

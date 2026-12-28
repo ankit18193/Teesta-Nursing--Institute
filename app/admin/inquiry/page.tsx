@@ -5,6 +5,7 @@ import InquiryTable from "@/components/admin/inquiry/InquiryTable";
 import InquiryForm from "@/components/admin/inquiry/InquiryForm";
 
 export default function InquiryPage() {
+  const [revision,refresh]=useState(0);
   const [open, setOpen] = useState(false);
 
   return (
@@ -23,9 +24,9 @@ export default function InquiryPage() {
         </button>
       </div>
 
-      <InquiryTable />
+      <InquiryTable key={revision} />
 
-      {open && <InquiryForm onClose={() => setOpen(false)} />}
+      {open && <InquiryForm onSuccess={()=>refresh(n=>n+1)} onClose={() => setOpen(false)} />}
 
     </div>
   );

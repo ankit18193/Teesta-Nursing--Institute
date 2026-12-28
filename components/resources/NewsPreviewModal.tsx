@@ -7,6 +7,7 @@ interface NewsItem {
     pdf?: string;
 }
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 export default function NewsPreviewModal({
     news,
     onClose,
@@ -40,7 +41,7 @@ export default function NewsPreviewModal({
 
                 {/* Image */}
                 {news.image && (
-                    <img
+                    <ResponsiveImage
                         src={news.image}
                         alt={news.title}
                         className="w-full h-[250px] object-cover rounded-xl mb-4"

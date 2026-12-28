@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import LifeLayout from "@/components/life/LifeLayout";
 
 const facilities = [
@@ -56,7 +57,7 @@ export default function FacilityPage() {
                 <section className="relative rounded-3xl overflow-hidden">
 
                     <div className="absolute inset-0">
-                        <img
+                        <ResponsiveImage sizes="100vw" alt=""
                             src="/images/life/outh.jpg"
                             className="w-full h-full object-cover"
                         />
@@ -86,7 +87,7 @@ export default function FacilityPage() {
                         >
 
                             {/* IMAGE */}
-                            <img
+                            <ResponsiveImage alt={item.title}
                                 src={item.image}
                                 className="w-full h-[240px] object-cover group-hover:scale-110 transition duration-500"
                             />
@@ -177,7 +178,7 @@ export default function FacilityPage() {
                 {/* 🔥 CTA */}
                 <section className="relative rounded-3xl bg-primary text-white p-10 text-center overflow-hidden">
 
-                    <div className="absolute inset-0 opacity-10 bg-[url('/images/life/campus.png')] bg-cover"></div>
+                    <ResponsiveImage src="/images/life/campus.png" alt="" className="absolute inset-0 w-full h-full opacity-10 object-cover" />
 
                     <div className="relative space-y-3">
                         <h3 className="text-2xl font-semibold">

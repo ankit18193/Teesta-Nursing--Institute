@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 
 import { useState } from "react";
@@ -77,8 +78,8 @@ export default function Hero() {
                     <SwiperSlide key={index}>
                         <div
                             className="w-full h-full bg-cover bg-center relative overflow-hidden"
-                            style={{ backgroundImage: `url(${slide.img})` }}
                         >
+                            <Image src={slide.img} fill sizes="100vw" alt="" className="object-cover" priority={index===0}/>
 
                             {/* OVERLAY */}
                             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
@@ -143,9 +144,9 @@ export default function Hero() {
                                         </button>
                                         </Link>
 
-                                        <button className="rounded-lg border border-white px-4 py-2 text-xs font-semibold transition duration-200 hover:bg-white hover:text-black sm:px-6 sm:py-3 sm:text-base">
+                                        <Link href="/courses" className="rounded-lg border border-white px-4 py-2 text-xs font-semibold transition duration-200 hover:bg-white hover:text-black sm:px-6 sm:py-3 sm:text-base">
                                             Explore Courses
-                                        </button>
+                                        </Link>
                                     </div>
 
                                 </div>
@@ -160,11 +161,11 @@ export default function Hero() {
             {/* ARROWS */}
             <div className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-between px-6 md:flex">
 
-                <button className="swiper-button-prev-custom pointer-events-auto bg-white/20 backdrop-blur-md border border-white/30 w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white hover:text-black transition">
+                <button aria-label="Previous slide" className="swiper-button-prev-custom pointer-events-auto bg-white/20 backdrop-blur-md border border-white/30 w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white hover:text-black transition">
                     ❮
                 </button>
 
-                <button className="swiper-button-next-custom pointer-events-auto bg-white/20 backdrop-blur-md border border-white/30 w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white hover:text-black transition">
+                <button aria-label="Next slide" className="swiper-button-next-custom pointer-events-auto bg-white/20 backdrop-blur-md border border-white/30 w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white hover:text-black transition">
                     ❯
                 </button>
 

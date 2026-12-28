@@ -1,3 +1,4 @@
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import LifeLayout from "@/components/life/LifeLayout";
 
 const features = [
@@ -30,7 +31,7 @@ export default function HostelPage() {
         <section className="relative rounded-3xl overflow-hidden">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/placement.jpg"
               className="w-full h-full object-cover"
             />
@@ -54,7 +55,7 @@ export default function HostelPage() {
         {/* 🔥 IMAGE SECTION */}
         <section className="grid md:grid-cols-2 gap-6">
           <div className="rounded-2xl overflow-hidden shadow-sm">
-            <img
+            <ResponsiveImage
               src="/images/life/hostel.png"
               alt="Hostel"
               className="w-full h-[250px] object-cover hover:scale-105 transition duration-500"
@@ -62,7 +63,7 @@ export default function HostelPage() {
           </div>
 
           <div className="rounded-2xl overflow-hidden shadow-sm">
-            <img
+            <ResponsiveImage
               src="/images/life/hostel2.png"
               alt="Hostel Room"
               className="w-full h-[250px] object-cover hover:scale-105 transition duration-500"

@@ -1,6 +1,7 @@
 
 
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import HospitalLayout from "@/components/hospitals/HospitalLayout";
 import { notFound } from "next/navigation";
 
@@ -13,7 +14,7 @@ export default async function HospitalPage({
     // ✅ FIX 2: MUST await params
     const { id } = await params;
 
-    const hospitalData: Record<string, any> = {
+    const hospitalData: Record<string, { name:string; image:string; about:string; address:string; services:string[]; speciality:string; facilitiesImages:string[] }> = {
         mitra: {
             name: "Mitra Hospital",
             image: "/images/hospitals/mitra.png",
@@ -324,7 +325,7 @@ export default async function HospitalPage({
 
                 {/* HERO */}
                 <div className="rounded-2xl overflow-hidden">
-                    <img
+                    <ResponsiveImage
                         src={hospital.image}
                         alt={hospital.name}
                         className="w-full h-[300px] object-center"
@@ -413,7 +414,7 @@ export default async function HospitalPage({
                                           shadow-md hover:shadow-xl transition-all duration-300"
                             >
                                 {/* Image */}
-                                <img
+                                <ResponsiveImage alt={hospital.name + " facilities"}
                                     src={img}
                                     className="w-full h-[200px] object-cover 
                                               group-hover:scale-110 transition duration-500"

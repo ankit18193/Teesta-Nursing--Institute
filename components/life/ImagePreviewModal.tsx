@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 export default function ImagePreviewModal({
   image,
   onClose,
@@ -15,7 +16,7 @@ export default function ImagePreviewModal({
       onClick={onClose}
     >
       {/* Image */}
-      <img
+      <ResponsiveImage
         src={image}
         alt="preview"
         className="max-w-[90%] max-h-[90%] rounded-xl shadow-2xl"

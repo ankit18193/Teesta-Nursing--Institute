@@ -1,6 +1,7 @@
 "use client";
+import { isAxiosError } from "axios";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import api from "@/lib/api";
 
 type Lead = {
@@ -9,6 +10,8 @@ type Lead = {
   phone: string;
   course: string;
   status: string;
+  email?: string;
+  message?: string;
 };
 
 type Props = {
@@ -18,20 +21,15 @@ type Props = {
 };
 
 export default function LeadsForm({ onClose, initialData, onSuccess }: Props) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [course, setCourse] = useState("");
-  const [status, setStatus] = useState("NEW");
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [phone, setPhone] = useState(initialData?.phone ?? "");
+  const [email,setEmail]=useState(initialData?.email ?? "");
+  const [message,setMessage]=useState(initialData?.message ?? "");
+  const [course, setCourse] = useState(initialData?.course ?? "");
+  const [status, setStatus] = useState(initialData?.status ?? "NEW");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (initialData) {
-      setName(initialData.name);
-      setPhone(initialData.phone);
-      setCourse(initialData.course);
-      setStatus(initialData.status);
-    }
-  }, [initialData]);
+
 
   const handleSubmit = async () => {
     if (!name || !phone) {
@@ -47,6 +45,8 @@ export default function LeadsForm({ onClose, initialData, onSuccess }: Props) {
         const res = await api.patch(`/leads/${initialData.id}`, {
           name,
           phone,
+          email,
+          message,
           course,
           status,
         });
@@ -64,6 +64,8 @@ export default function LeadsForm({ onClose, initialData, onSuccess }: Props) {
         const res = await api.post("/leads", {
           name,
           phone,
+          email,
+          message,
           course,
           status,
         });
@@ -76,12 +78,11 @@ export default function LeadsForm({ onClose, initialData, onSuccess }: Props) {
         alert("Lead created ✅");
       }
 
-      onSuccess && onSuccess();
+      onSuccess?.();
       onClose();
 
-    } catch (err: any) {
-      console.error(err);
-      alert(err.response?.data?.message || "Something went wrong");
+    } catch (err) {
+      alert(isAxiosError(err) && err.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -90,7 +91,7 @@ export default function LeadsForm({ onClose, initialData, onSuccess }: Props) {
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
+      <div className="bg-white max-h-[90dvh] overflow-y-auto rounded-xl p-6 w-full max-w-md shadow-lg">
 
         <h2 className="text-lg font-semibold mb-4">
           {initialData ? "Edit Lead" : "Add Lead"}
@@ -116,6 +117,12 @@ export default function LeadsForm({ onClose, initialData, onSuccess }: Props) {
             />
           </div>
 
+          <label className="block text-sm">Email
+            <input type="email" value={email} onChange={event=>setEmail(event.target.value)} className="w-full border rounded-lg p-2"/>
+          </label>
+          <label className="block text-sm">Message
+            <textarea value={message} onChange={event=>setMessage(event.target.value)} className="w-full border rounded-lg p-2"/>
+          </label>
           <div>
             <label className="text-sm text-gray-600">Course</label>
             <input

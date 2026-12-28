@@ -23,57 +23,62 @@ export default function InquiryTable() {
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pages,setPages]=useState(1);
   const limit = 10;
 
-  useEffect(() => {
-    fetchData();
-  }, [page, search]);
 
-  const fetchData = async () => {
-    try {
+
+  const [revision, setRevision] = useState(0);
+  const [feedback,setFeedback] = useState("Loading…");
+  const fetchData = () => setRevision(n=>n+1);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const {signal} = controller;
+    async function load() {
+      try {
       let url = `/inquiry?page=${page}&limit=${limit}&`;
 
-      if (search) url += `search=${search}`;
+      if (search) url += `search=${encodeURIComponent(search)}`;
 
-      const res = await api.get(url);
+      const res = await api.get(url,{signal});
 
       if (res.data.success) {
         setData(res.data.data);
+        setPages(res.data.meta.totalPages);
       }
-    } catch (err) {
-      console.error(err);
+
+        setFeedback(res.data.data.length ? "" : "No records found.");
+      } catch {
+        if (!signal.aborted) setFeedback("Could not load records. Please refresh to retry.");
+      }
     }
-  };
+    void load();
+    return () => controller.abort();
+  }, [page, search, revision]);
 
   const handleDelete = async () => {
     if (!deleteItem) return;
 
-    await api.delete(`/inquiry/${deleteItem.id}`);
+    try { await api.delete(`/inquiry/${deleteItem.id}`); } catch { return alert("Deletion failed."); }
     fetchData();
     setDeleteItem(null);
   };
 
   const handleConvert = async (item: Inquiry) => {
     try {
-      await api.post("/leads", {
-        name: item.name,
-        phone: item.phone,
-        course: item.course, // ✅ FIXED
-        message: item.message,
-        status: "NEW",
-      });
-
-      await api.delete(`/inquiry/${item.id}`);
+      await api.post("/inquiry/"+item.id);
       fetchData();
 
       alert("Converted to Lead ✅");
-    } catch (err) {
-      console.error(err);
+    } catch {
+      alert("Update failed. Please refresh and retry.");
     }
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
+      {feedback && <p className="p-3" role="status">{feedback}</p>}
 
       {/* 🔍 SEARCH */}
       <div className="p-4 border-b bg-gray-50 flex justify-between items-center">
@@ -183,7 +188,7 @@ export default function InquiryTable() {
         <span>Page {page}</span>
 
         <button
-          onClick={() => setPage((prev) => prev + 1)}
+          disabled={page>=pages} onClick={() => setPage((prev) => prev + 1)}
           className="px-3 py-1 border rounded"
         >
           Next
@@ -216,7 +221,7 @@ export default function InquiryTable() {
       {/* EDIT */}
       {editItem && (
         <InquiryForm
-          initialData={editItem}
+          initialData={editItem} onSuccess={()=>fetchData()}
           onClose={() => setEditItem(null)}
         />
       )}

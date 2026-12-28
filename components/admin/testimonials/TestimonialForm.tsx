@@ -1,22 +1,28 @@
 "use client";
+import ResponsiveImage from "@/components/common/ResponsiveImage";
+import { isAxiosError } from "axios";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import api from "@/lib/api"
 
 type Props = {
+  initial: {id:number;name:string;course:string;message:string;image?:string}|null;
   onClose: () => void;
 };
 
-export default function TestimonialForm({ onClose }: Props) {
-  const [name, setName] = useState("");
-  const [course, setCourse] = useState("");
-  const [message, setMessage] = useState("");
+export default function TestimonialForm({ onClose,initial }: Props) {
+  const [busy,setBusy]=useState(false);
+  const [name, setName] = useState(initial?.name ?? "");
+  const [course, setCourse] = useState(initial?.course ?? "");
+  const [message, setMessage] = useState(initial?.message ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
+  useEffect(()=>()=>{if(preview) URL.revokeObjectURL(preview)},[preview]);
   const handleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (f.size>3145728) return alert("Image must be at most 3 MB.");
 
     setFile(f);
     setPreview(URL.createObjectURL(f));
@@ -37,47 +43,20 @@ export default function TestimonialForm({ onClose }: Props) {
         return;
       }
 
-      let imageUrl = "";
-      let imageId = "";
-
-      // Upload image
-      if (file) {
-        const base64 = await toBase64(file);
-
-        const uploadRes = await api.post(
-          "/upload",
-          { image: base64 },
-        );
-
-        imageUrl = uploadRes.data.data.url;
-        imageId = uploadRes.data.data.public_id;
-      }
-
-      //  Save testimonial
-      await api.post(
-        "/testimonials",
-        {
-          name,
-          course,
-          message,
-          image: imageUrl,
-          imageId,
-        },
-      );
-
-      alert("Testimonial added");
-
+      setBusy(true);
+      const fields={name,course,message,image:file?await toBase64(file):undefined};
+      if(initial) await api.patch("/testimonials/"+initial.id,fields);
+      else await api.post("/testimonials",fields);
       onClose();
-    } catch (error: any) {
-      console.error(error);
-      alert(error?.response?.data?.message || "Error");
-    }
+    } catch (error) {
+      alert(isAxiosError(error) && error?.response?.data?.message || "Error");
+    } finally { setBusy(false); }
   };
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-      <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-lg">
+      <div className="bg-white max-h-[90dvh] overflow-y-auto p-6 rounded-xl w-full max-w-md shadow-lg">
 
         <h2 className="text-lg font-semibold mb-4">
           Add Testimonial
@@ -111,11 +90,11 @@ export default function TestimonialForm({ onClose }: Props) {
 
           {/* IMAGE */}
           <div>
-            <input type="file" onChange={handleImage} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImage} />
 
             {preview && (
-              <img
-                src={preview}
+              <ResponsiveImage sizes="64px"
+                src={preview} alt="Upload preview"
                 className="mt-3 w-16 h-16 rounded-full object-cover border"
               />
             )}
@@ -133,7 +112,7 @@ export default function TestimonialForm({ onClose }: Props) {
           </button>
 
           <button
-            onClick={handleSubmit}
+            disabled={busy} onClick={handleSubmit}
             className="bg-primary text-white px-4 py-2 rounded-lg text-sm"
           >
             Save

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import axios from "axios"
+import { useRecords } from "@/lib/useRecords";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
@@ -10,28 +9,11 @@ import { Autoplay, Pagination } from "swiper/modules";
 
 
 export default function Testimonials() {
-    const [testimonials, setTestimonials] = useState<any[]>([]);
-
-  const fetchTestimonials = async () => {
-    try {
-      const res = await axios.get("/api/testimonials");
-      setTestimonials(res.data.data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    fetchTestimonials();
-      const interval = setInterval(() => {
-    fetchTestimonials(); // every 5 sec
-  }, 5000);
-  return () => clearInterval(interval);
-  }, []);
-
+  const {rows:testimonials}=useRecords<{id:number;name:string;course:string|null;message:string;image:string|null}>("/testimonials");
   if (testimonials.length === 0) return null;
   return (
     <section className="py-28 glass-testimonials">
+      <Image src="/images/hero/hero2.jpg" alt="" fill sizes="100vw" className="object-cover -z-10" />
 
       <div className="container-custom text-center glass-content-testimonials">
 
@@ -94,9 +76,10 @@ export default function Testimonials() {
                   <div className="flex justify-center mb-6">
                     <div className="relative w-20 h-20 rounded-full overflow-hidden border-4 border-white/40 shadow-md">
                       <Image
-                        src={item.image}
+                        src={item.image || "/images/logos/Teesta.png"}
                         alt={item.name}
                         fill
+                        sizes="80px"
                         className="object-cover"
                       />
                     </div>

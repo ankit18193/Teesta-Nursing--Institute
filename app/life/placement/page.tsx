@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import LifeLayout from "@/components/life/LifeLayout";
 
 const stats = [
@@ -47,7 +48,7 @@ export default function PlacementPage() {
         <section className="relative rounded-3xl overflow-hidden">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/placement.png"
               className="w-full h-full object-cover"
             />
@@ -182,7 +183,7 @@ export default function PlacementPage() {
         {/* 🔥 CTA */}
         <section className="relative rounded-3xl bg-primary text-white p-10 text-center overflow-hidden">
 
-          <div className="absolute inset-0 opacity-10 bg-[url('/images/life/campus.png')] bg-cover"></div>
+          <ResponsiveImage src="/images/life/campus.png" alt="" className="absolute inset-0 w-full h-full opacity-10 object-cover" />
 
           <div className="relative space-y-3">
             <h3 className="text-2xl font-semibold">
@@ -193,9 +194,9 @@ export default function PlacementPage() {
               Join Teesta Group of Institutions and step into a successful healthcare career.
             </p>
 
-            <button className="mt-4 bg-white text-primary px-6 py-2.5 rounded-lg font-medium hover:bg-gray-100 transition shadow-sm">
+            <a href="/resources/application" className="inline-block mt-4 bg-white text-primary px-6 py-2.5 rounded-lg font-medium hover:bg-gray-100 transition shadow-sm">
               Apply Now
-            </button>
+            </a>
           </div>
 
         </section>

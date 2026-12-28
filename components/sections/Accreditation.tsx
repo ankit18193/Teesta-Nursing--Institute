@@ -24,6 +24,7 @@ const accreditations = [
 export default function Accreditation() {
   return (
     <section className="py-28 glass-section relative">
+      <Image src="/images/hero/hero1.jpg" alt="" fill sizes="100vw" className="object-cover -z-10" />
 
       {/* 🔥 Gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/50 to-black/60 z-0"></div>
@@ -83,6 +84,7 @@ export default function Accreditation() {
                     src={item.logo}
                     alt={item.name}
                     fill
+                    sizes="112px"
                     className="object-contain"
                   />
                 </div>

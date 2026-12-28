@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveImage from "@/components/common/ResponsiveImage";
 import AboutLayout from "@/components/about/AboutLayout";
 
 export default function VisionPage() {
@@ -12,7 +13,7 @@ export default function VisionPage() {
         <section className="relative h-[300px] md:h-[300px] rounded-3xl overflow-hidden flex items-center">
 
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage sizes="100vw" alt=""
               src="/images/life/campus.png"
               className="w-full h-full object-cover"
             />
@@ -38,9 +39,8 @@ export default function VisionPage() {
 
           {/* IMAGE */}
           <div className="overflow-hidden rounded-2xl shadow-lg">
-            <img
-              src="/images/about/vision.jpg"
-              alt="Vision"
+            <ResponsiveImage
+              src="/images/logos/Teesta.png" alt="Teesta Nursing Institute"
               className="w-full h-[320px] object-cover hover:scale-105 transition duration-500"
             />
           </div>
@@ -91,9 +91,8 @@ export default function VisionPage() {
 
           {/* IMAGE */}
           <div className="overflow-hidden rounded-2xl shadow-lg md:order-2">
-            <img
-              src="/images/about/mission.jpg"
-              alt="Mission"
+            <ResponsiveImage
+              src="/images/logos/Teesta.png" alt="Teesta Nursing Institute"
               className="w-full h-[300px] object-cover hover:scale-105 transition duration-500"
             />
           </div>
